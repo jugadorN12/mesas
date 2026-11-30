@@ -729,6 +729,11 @@
       box-shadow: 0 2px 0 #caa851, 0 4px 6px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.45);
     }
 
+    .table-btn.terraza-btn.ingresada-master {
+      background: radial-gradient(ellipse at 50% 68%, #58a6ff 0%, #0a56ad 45%, #002e61 90%) !important;
+      box-shadow: 0 2px 0 #caa851, 0 4px 6px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    }
+
     .table-btn.terraza-btn.cortesia {
       background: radial-gradient(ellipse at 50% 68%, #d8b4fe 0%, #9333ea 45%, #3b0764 90%) !important;
       box-shadow: 0 2px 0 #caa851, 0 4px 6px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.45);
@@ -2805,7 +2810,6 @@
         const isCortesia = activa && (reserva.status === "cortesia" || reserva.esCortesia);
         const isIngresada = activa && reserva.status === "ingresada";
         const isCortesiaIngresada = isIngresada && isCortesia;
-        const isVentaEnPuerta = isIngresada && !isCortesia && (reserva.nombre === "Venta en Puerta" || reserva.masterAction);
         const approved = activa && ["aprobada", "ocupada", "vendida"].includes(reserva.status) && !isCortesia;
         const pending = activa && ["pendiente", "disputa", "comprobante_subido", "pendiente_revision"].includes(reserva.status) && !isCortesia;
         const blocked = approved || pending || isIngresada || isCortesia;
@@ -2817,7 +2821,7 @@
         } else if (isCortesia) {
           statusClass = " cortesia";
         } else if (isIngresada) {
-          statusClass = (isMaster && isVentaEnPuerta) ? " ingresada-master" : " ingresada";
+          statusClass = isMaster ? " ingresada-master" : " ingresada";
         } else if (approved) {
           statusClass = " approved";
         } else if (pending) {
