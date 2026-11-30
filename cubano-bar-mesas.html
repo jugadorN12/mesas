@@ -2170,7 +2170,7 @@
           videoEl.load();
         }
         videoEl.muted = true;
-        videoEl.play().catch(() => {});
+        videoEl.play().catch(() => { });
       } else {
         if (videoEl) {
           videoEl.pause();
@@ -2221,7 +2221,7 @@
         }
         videoEl.muted = true;
         videoEl.style.display = "block";
-        videoEl.play().catch(() => {});
+        videoEl.play().catch(() => { });
       } else {
         if (videoEl) {
           videoEl.pause();
@@ -2344,6 +2344,7 @@
 
     function isPublicEvent(key) {
       const cfg = getEventConfig(key);
+      if (cfg.archived === true) return false;
       if (cfg.isPublic !== undefined) return !!cfg.isPublic;
       const modo = configFecha1.modoFechas || (configFecha1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1');
       if (key === 'fecha1') return modo === 'fecha1' || modo.startsWith('ambas');

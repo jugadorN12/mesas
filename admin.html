@@ -1725,7 +1725,8 @@
 
     <!-- Selector Maestro de Evento / Fecha -->
     <section class="event-selector-card">
-      <div class="event-selector-group" style="width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div class="event-selector-group"
+        style="width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
           <span class="event-selector-title">ADMINISTRAR FECHA:</span>
           <div id="adminEventButtonsWrap" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -1737,7 +1738,8 @@
               FECHA 2</button>
           </div>
           <button type="button" id="btnNewDynamicEvent" onclick="crearNuevaFecha()"
-            style="padding: 9px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 1px dashed var(--green); background: rgba(48,224,132,0.1); color: var(--green); transition: all .2s;">+ Nueva Fecha</button>
+            style="padding: 9px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 1px dashed var(--green); background: rgba(48,224,132,0.1); color: var(--green); transition: all .2s;">+
+            Nueva Fecha</button>
         </div>
         <span id="dobleFechaBadge" class="doble-fecha-badge">FECHAS ACTIVAS</span>
       </div>
@@ -1759,8 +1761,236 @@
         <span id="activeEventTitle" style="color: #fff; font-weight: bold; margin-left: 6px;">FECHA 1 (Principal)</span>
         <span id="activeCollectionTag" class="active-collection-tag">Colección: reservas</span>
       </div>
-      <span style="font-size: 12px; color: var(--muted);">Cada fecha tiene sus propios sectores, nombres, logos, videos y reservas aisladas.</span>
+      <span style="font-size: 12px; color: var(--muted);">Cada fecha tiene sus propios sectores, nombres, logos, videos
+        y reservas aisladas.</span>
     </div>
+
+    <!-- ======================================================== -->
+    <!-- CENTRO UNIFICADO DE CONFIGURACIÓN DE FECHA Y MAPAS       -->
+    <!-- ======================================================== -->
+    <style>
+      #unifiedEventConfigSection input[type="text"],
+      #unifiedEventConfigSection input[type="url"],
+      #unifiedEventConfigSection input[type="number"],
+      #unifiedEventConfigSection input[type="date"],
+      #unifiedEventConfigSection select {
+        background: #0d0d12 !important;
+        color: #fff !important;
+        border: 1px solid rgba(255,255,255,0.2) !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        font-size: 13.5px !important;
+        color-scheme: dark;
+        width: 100%;
+        box-sizing: border-box;
+      }
+    </style>
+    <section class="event-card" id="unifiedEventConfigSection"
+      style="border: 1px solid rgba(255,189,62,0.35); padding: 18px 20px; border-radius: 14px; background: rgba(255,255,255,0.02); margin-bottom: 22px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0; color: var(--gold); font-size: 17px;">📅 Configuración de Fecha y Mapas</h2>
+          <p style="margin:4px 0 0; font-size: 12.5px; color: var(--muted);">Editando: <strong
+              id="terraceActiveDateText" style="color:#fff;">FECHA ACTIVA</strong></p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button id="deleteDynamicEventBtn" type="button" class="delete" onclick="eliminarFechaActual()"
+            style="width:auto; margin:0; padding:8px 14px; font-size:12px;">🗑️ Borrar fecha</button>
+          <button id="toggleUnifiedConfigBtn" type="button" onclick="toggleUnifiedConfigPanel()"
+            style="width:auto; margin:0; padding:8px 14px; font-size:12px; background:rgba(255,255,255,0.08); color:#fff; border:1px solid rgba(255,255,255,0.2); border-radius:8px; cursor:pointer; font-weight:700;">▲ Minimizar</button>
+        </div>
+      </div>
+
+      <div id="unifiedEventConfigBody" style="margin-top:14px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px;">
+        <!-- Bloque 1: Datos generales, visibilidad pública y sectores -->
+        <div
+          style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+          <div
+            style="font-size:12px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">
+            1. Datos de la fecha y visibilidad</div>
+          <div class="heading-controls" style="margin-bottom:10px; gap:12px;">
+            <label>Nombre de la fecha<input id="headingTextInput" type="text" maxlength="30"
+                placeholder="Ej.: SÁBADO 05"></label>
+            <label>Mes / Subtítulo<input id="headingDateInput" type="text" maxlength="24" placeholder="Ej.: DIC"></label>
+            <label>Fecha calendario (Boletería)<input id="calendarDateInput" type="date"></label>
+            <label style="max-width:95px;">Orden<input id="sortOrderInput" type="number" min="1" max="99"
+                value="1"></label>
+          </div>
+          <div class="event-controls" style="align-items:flex-end; gap:12px;">
+            <label>
+              👁️ Visible al público
+              <select id="isPublicSelect">
+                <option value="true">🟢 Sí, visible en el mapa</option>
+                <option value="false">🔒 No, oculta (borrador)</option>
+              </select>
+            </label>
+            <label style="flex:1.5;">
+              🗺️ Sectores habilitados
+              <select id="selectSectoresMode">
+                <option value="ambos">🟢 Ambos sectores (MAIN STAGE + TERRACE SOUL)</option>
+                <option value="main_stage">🏢 Solo MAIN STAGE (Salón)</option>
+                <option value="terrace_soul">🌙 Solo TERRACE SOUL (Terraza)</option>
+              </select>
+            </label>
+            <button id="saveDateGeneralBtn" type="button" onclick="guardarDatosFecha()"
+              style="white-space:nowrap; background:var(--gold); color:#000; font-weight:800; padding:11px 18px; border-radius:8px; border:none; cursor:pointer;">💾 Guardar fecha</button>
+            <button id="saveSectoresMode" type="button" style="display:none;">Guardar sectores</button>
+          </div>
+          <div class="event-status" id="headingStatus"></div>
+          <div class="event-status" id="sectoresModeStatus"></div>
+        </div>
+
+        <!-- Sub-pestañas para Main Stage y Terrace Soul -->
+        <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+          <button type="button" id="tabConfigMainStage" onclick="switchConfigSectorTab('main')"
+            style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:2px solid var(--gold); background:rgba(255,189,62,0.16); color:var(--gold);">
+            🏢 MAIN STAGE (Salón)
+          </button>
+          <button type="button" id="tabConfigTerrace" onclick="switchConfigSectorTab('terrace')"
+            style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid rgba(255,255,255,0.2); background:transparent; color:#fff;">
+            🌙 TERRACE SOUL (Terraza)
+          </button>
+        </div>
+
+        <!-- Panel Pestaña 1: MAIN STAGE -->
+        <div id="panelConfigMainStage"
+          style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
+          <div class="event-controls" style="margin-bottom:12px; gap:12px; align-items:flex-end;">
+            <label style="flex:1.5;">Nombre de este sector en el mapa<input id="mainStageNameInput" type="text"
+                maxlength="40" placeholder="Ej.: SÁBADO 5 MAIN STAGE"></label>
+            <label style="max-width:160px;">Tamaño texto (px)<input id="headingSizeInput" type="number" min="10" max="40"
+                value="17"></label>
+            <label>Tipografía<select id="headingFontInput">
+                <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+                <option value="Inter, sans-serif">Inter</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Arial, sans-serif">Arial</option>
+              </select></label>
+            <button id="saveHeading" type="button">Guardar estilo y nombre</button>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de MAIN STAGE
+              (Imagen o Video)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label>Nombre del evento<input id="eventNameInput" type="text" maxlength="50"
+                  placeholder="Ej.: Fiesta aniversario"></label>
+              <label style="flex:2;">URL pública (Cloudinary imagen o video)<input id="eventLogoUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveEventLogo" type="button">Guardar logo</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeEventLogo" type="button" class="delete" style="width:auto; margin-top:0;">Quitar
+                logo</button>
+              <div id="eventLogoPreview"
+                style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color:rgba(0,0,0,0.4);">
+              </div>
+              <span id="eventLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div class="event-status" id="eventLogoStatus"></div>
+          </div>
+
+          <div id="eventBgCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de MAIN STAGE
+              (Imagen o Video)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label style="flex:2;">URL pública del fondo<input id="eventBgUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveEventBg" type="button">Guardar fondo</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeEventBg" type="button" class="delete" style="width:auto; margin-top:0;">Quitar
+                fondo</button>
+              <div id="eventBgPreview"
+                style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5);">
+              </div>
+              <span id="eventBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+            </div>
+            <div class="event-status" id="eventBgStatus"></div>
+          </div>
+        </div>
+
+        <!-- Panel Pestaña 2: TERRACE SOUL -->
+        <div id="panelConfigTerrace"
+          style="display:none; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
+          <div class="event-controls" style="margin-bottom:12px; gap:12px; align-items:flex-end;">
+            <label style="flex:1.5;">Nombre de este sector en el mapa<input id="terraceSectorNameInput" type="text"
+                maxlength="40" placeholder="Ej.: SÁBADO 5 +25 TERRACE SOUL"></label>
+            <label style="flex:1.2;">Fecha o texto visible debajo del mapa<input id="terraceDateInput" type="text"
+                maxlength="30" placeholder="Ej.: SÁBADO 05 DIC"></label>
+            <button id="saveTerraceDate" type="button" onclick="guardarTerraceDate()">Guardar nombre y fecha</button>
+          </div>
+          <div class="event-status" id="terraceDateStatus"></div>
+
+          <div id="terraceLogoCard"
+            style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de TERRACE SOUL
+              (Imagen o Video)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label>Nombre del evento terraza<input id="terraceEventNameInput" type="text" maxlength="50"
+                  placeholder="Ej.: Sunset Soul"></label>
+              <label style="flex:2;">URL pública del logo terraza<input id="terraceLogoUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveTerraceLogo" type="button" onclick="guardarTerraceLogo()">Guardar logo terraza</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeTerraceLogo" type="button" class="delete" style="width:auto; margin-top:0;"
+                onclick="quitarTerraceLogo()">Quitar logo terraza</button>
+              <div id="terraceLogoPreview"
+                style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);">
+              </div>
+              <span id="terraceLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div class="event-status" id="terraceLogoStatus"></div>
+          </div>
+
+          <div id="terraceBgCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de TERRACE SOUL
+              (Imagen o Video)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label style="flex:2;">URL pública del fondo terraza<input id="terraceBgUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveTerraceBg" type="button" onclick="guardarTerraceBg()">Guardar fondo terraza</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeTerraceBg" type="button" class="delete" style="width:auto; margin-top:0;"
+                onclick="quitarTerraceBg()">Quitar fondo terraza</button>
+              <div id="terraceBgPreview"
+                style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat;">
+              </div>
+              <span id="terraceBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div class="event-status" id="terraceBgStatus"></div>
+          </div>
+
+          <div id="terraceFooterLogoCard"
+            style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo inferior de TERRACE SOUL
+              (debajo de la fecha)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label style="flex:2;">URL pública del logo inferior<input id="terraceFooterLogoUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveTerraceFooterLogo" type="button" onclick="guardarTerraceFooterLogo()">Guardar logo
+                inferior</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeTerraceFooterLogo" type="button" class="delete" style="width:auto; margin-top:0;"
+                onclick="quitarTerraceFooterLogo()">Quitar logo inferior</button>
+              <div id="terraceFooterLogoPreview"
+                style="display:none; width:70px; height:50px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);">
+              </div>
+              <span id="terraceFooterLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div class="event-status" id="terraceFooterLogoStatus"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <h1>Administracion de reservas</h1>
     <p class="sub">Aprueba las reservas una vez que verifiques la seña. Las aprobadas aparecen en rojo en el mapa.</p>
@@ -2079,159 +2309,6 @@
       <div class="capture-toolbar"><button id="captureMap" class="capture-button" type="button">Capturar mapa
           exacto</button><span id="captureStatus" class="capture-status" aria-live="polite"></span></div>
     </section>
-    <!-- ======================================================== -->
-    <!-- CENTRO UNIFICADO DE CONFIGURACIÓN DE FECHA Y MAPAS       -->
-    <!-- ======================================================== -->
-    <section class="event-card" id="unifiedEventConfigSection" style="border: 1px solid rgba(255,189,62,0.35); padding: 20px; border-radius: 14px; background: rgba(255,255,255,0.02);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
-        <div>
-          <h2 style="margin:0; color: var(--gold); font-size: 18px;">📅 Configuración de Fecha y Mapas</h2>
-          <p style="margin:4px 0 0; font-size: 12.5px; color: var(--muted);">Todo en un solo lugar para: <strong id="terraceActiveDateText" style="color:#fff;">FECHA ACTIVA</strong></p>
-        </div>
-        <button id="deleteDynamicEventBtn" type="button" class="delete" onclick="eliminarFechaActual()" style="display:none; width:auto; margin:0; padding:8px 14px; font-size:12px;">🗑️ Eliminar esta fecha</button>
-      </div>
-
-      <!-- Bloque 1: Datos generales, visibilidad pública y sectores -->
-      <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
-        <div style="font-size:12px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">1. Datos de la fecha y visibilidad</div>
-        <div class="heading-controls" style="margin-bottom:10px;">
-          <label>Nombre de la fecha<input id="headingTextInput" type="text" maxlength="30" placeholder="Ej.: SÁBADO 05"></label>
-          <label>Mes / Subtítulo<input id="headingDateInput" type="text" maxlength="24" placeholder="Ej.: DIC"></label>
-          <label>Fecha calendario (Boletería)<input id="calendarDateInput" type="date"></label>
-          <label style="max-width:90px;">Orden<input id="sortOrderInput" type="number" min="1" max="99" value="1"></label>
-        </div>
-        <div class="event-controls" style="align-items:flex-end;">
-          <label>
-            👁️ Visible al público
-            <select id="isPublicSelect" style="background:#0d0d12; color:#fff; border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:13.5px; font-weight:700; width:100%; box-sizing:border-box;">
-              <option value="true">🟢 Sí, visible en el mapa</option>
-              <option value="false">🔒 No, oculta (borrador)</option>
-            </select>
-          </label>
-          <label style="flex:1.5;">
-            🗺️ Sectores habilitados
-            <select id="selectSectoresMode" style="background:#0d0d12; color:#fff; border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:13.5px; font-weight:700; width:100%; box-sizing:border-box;">
-              <option value="ambos">🟢 Ambos sectores (MAIN STAGE + TERRACE SOUL)</option>
-              <option value="main_stage">🏢 Solo MAIN STAGE (Salón)</option>
-              <option value="terrace_soul">🌙 Solo TERRACE SOUL (Terraza)</option>
-            </select>
-          </label>
-          <button id="saveDateGeneralBtn" type="button" onclick="guardarDatosFecha()" style="white-space:nowrap; background:var(--gold); color:#000; font-weight:800;">💾 Guardar fecha</button>
-          <button id="saveSectoresMode" type="button" style="display:none;">Guardar sectores</button>
-        </div>
-        <div class="event-status" id="headingStatus"></div>
-        <div class="event-status" id="sectoresModeStatus"></div>
-      </div>
-
-      <!-- Sub-pestañas para Main Stage y Terrace Soul -->
-      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-        <button type="button" id="tabConfigMainStage" onclick="switchConfigSectorTab('main')"
-          style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:2px solid var(--gold); background:rgba(255,189,62,0.16); color:var(--gold);">
-          🏢 MAIN STAGE (Salón)
-        </button>
-        <button type="button" id="tabConfigTerrace" onclick="switchConfigSectorTab('terrace')"
-          style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid rgba(255,255,255,0.2); background:transparent; color:#fff;">
-          🌙 TERRACE SOUL (Terraza)
-        </button>
-      </div>
-
-      <!-- Panel Pestaña 1: MAIN STAGE -->
-      <div id="panelConfigMainStage" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
-        <div class="event-controls" style="margin-bottom:12px;">
-          <label style="flex:1.5;">Nombre de este sector en el mapa<input id="mainStageNameInput" type="text" maxlength="40" placeholder="Ej.: SÁBADO 5 MAIN STAGE"></label>
-          <label>Tamaño texto encabezado (px)<input id="headingSizeInput" type="number" min="10" max="40" value="17"></label>
-          <label>Tipografía<select id="headingFontInput">
-              <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
-              <option value="Inter, sans-serif">Inter</option>
-              <option value="Georgia, serif">Georgia</option>
-              <option value="Arial, sans-serif">Arial</option>
-            </select></label>
-          <button id="saveHeading" type="button">Guardar estilo y nombre</button>
-        </div>
-
-        <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
-          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de MAIN STAGE (Imagen o Video)</strong>
-          <div class="event-controls">
-            <label>Nombre del evento<input id="eventNameInput" type="text" maxlength="50" placeholder="Ej.: Fiesta aniversario"></label>
-            <label style="flex:2;">URL pública (Cloudinary imagen o video)<input id="eventLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
-            <button id="saveEventLogo" type="button">Guardar logo</button>
-          </div>
-          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
-            <button id="removeEventLogo" type="button" class="delete" style="width:auto; margin-top:0;">Quitar logo</button>
-            <div id="eventLogoPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color:rgba(0,0,0,0.4);"></div>
-            <span id="eventLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
-          </div>
-          <div class="event-status" id="eventLogoStatus"></div>
-        </div>
-
-        <div id="eventBgCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
-          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de MAIN STAGE (Imagen o Video)</strong>
-          <div class="event-controls">
-            <label style="flex:2;">URL pública del fondo<input id="eventBgUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
-            <button id="saveEventBg" type="button">Guardar fondo</button>
-          </div>
-          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
-            <button id="removeEventBg" type="button" class="delete" style="width:auto; margin-top:0;">Quitar fondo</button>
-            <div id="eventBgPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5);"></div>
-            <span id="eventBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
-          </div>
-          <div class="event-status" id="eventBgStatus"></div>
-        </div>
-      </div>
-
-      <!-- Panel Pestaña 2: TERRACE SOUL -->
-      <div id="panelConfigTerrace" style="display:none; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
-        <div class="event-controls" style="margin-bottom:12px;">
-          <label style="flex:1.5;">Nombre de este sector en el mapa<input id="terraceSectorNameInput" type="text" maxlength="40" placeholder="Ej.: SÁBADO 5 +25 TERRACE SOUL"></label>
-          <label style="flex:1.2;">Fecha o texto visible debajo del mapa<input id="terraceDateInput" type="text" maxlength="30" placeholder="Ej.: SÁBADO 05 DIC"></label>
-          <button id="saveTerraceDate" type="button" onclick="guardarTerraceDate()">Guardar nombre y fecha</button>
-        </div>
-        <div class="event-status" id="terraceDateStatus"></div>
-
-        <div id="terraceLogoCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
-          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de TERRACE SOUL (Imagen o Video)</strong>
-          <div class="event-controls">
-            <label>Nombre del evento terraza<input id="terraceEventNameInput" type="text" maxlength="50" placeholder="Ej.: Sunset Soul"></label>
-            <label style="flex:2;">URL pública del logo terraza<input id="terraceLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
-            <button id="saveTerraceLogo" type="button" onclick="guardarTerraceLogo()">Guardar logo terraza</button>
-          </div>
-          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
-            <button id="removeTerraceLogo" type="button" class="delete" style="width:auto; margin-top:0;" onclick="quitarTerraceLogo()">Quitar logo terraza</button>
-            <div id="terraceLogoPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);"></div>
-            <span id="terraceLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
-          </div>
-          <div class="event-status" id="terraceLogoStatus"></div>
-        </div>
-
-        <div id="terraceBgCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
-          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de TERRACE SOUL (Imagen o Video)</strong>
-          <div class="event-controls">
-            <label style="flex:2;">URL pública del fondo terraza<input id="terraceBgUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
-            <button id="saveTerraceBg" type="button" onclick="guardarTerraceBg()">Guardar fondo terraza</button>
-          </div>
-          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
-            <button id="removeTerraceBg" type="button" class="delete" style="width:auto; margin-top:0;" onclick="quitarTerraceBg()">Quitar fondo terraza</button>
-            <div id="terraceBgPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat;"></div>
-            <span id="terraceBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
-          </div>
-          <div class="event-status" id="terraceBgStatus"></div>
-        </div>
-
-        <div id="terraceFooterLogoCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
-          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo inferior de TERRACE SOUL (debajo de la fecha)</strong>
-          <div class="event-controls">
-            <label style="flex:2;">URL pública del logo inferior<input id="terraceFooterLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
-            <button id="saveTerraceFooterLogo" type="button" onclick="guardarTerraceFooterLogo()">Guardar logo inferior</button>
-          </div>
-          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
-            <button id="removeTerraceFooterLogo" type="button" class="delete" style="width:auto; margin-top:0;" onclick="quitarTerraceFooterLogo()">Quitar logo inferior</button>
-            <div id="terraceFooterLogoPreview" style="display:none; width:70px; height:50px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);"></div>
-            <span id="terraceFooterLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
-          </div>
-          <div class="event-status" id="terraceFooterLogoStatus"></div>
-        </div>
-      </div>
-    </section>
 
     <!-- ======================================================== -->
     <!-- GESTIÓN DE CLIENTES EXTERNOS (SOLO SUPERUSUARIOS)        -->
@@ -2505,6 +2582,7 @@
 
     function isEventPublic(eventKey) {
       const cfg = getEventConfig(eventKey);
+      if (cfg.archived === true) return false;
       if (cfg.isPublic !== undefined) return !!cfg.isPublic;
       const modo = configData1.modoFechas || (configData1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1');
       if (eventKey === 'fecha1') return modo === 'fecha1' || modo.startsWith('ambas');
@@ -2513,13 +2591,24 @@
     }
 
     function getAllAdminEventKeys() {
-      const keys = ['fecha1', 'fecha2', ...Object.keys(dynamicEvents)];
+      const base = ['fecha1'];
+      if (!configData2?.archived) base.push('fecha2');
+      const keys = [...base, ...Object.keys(dynamicEvents)];
       return keys.sort((a, b) => {
         const oa = Number(getEventConfig(a).sortOrder) || (a === 'fecha1' ? 1 : a === 'fecha2' ? 2 : 99);
         const ob = Number(getEventConfig(b).sortOrder) || (b === 'fecha1' ? 1 : b === 'fecha2' ? 2 : 99);
         return oa - ob;
       });
     }
+
+    window.toggleUnifiedConfigPanel = function () {
+      const body = document.getElementById('unifiedEventConfigBody');
+      const btn = document.getElementById('toggleUnifiedConfigBtn');
+      if (!body || !btn) return;
+      const isHidden = body.style.display === 'none';
+      body.style.display = isHidden ? 'block' : 'none';
+      btn.textContent = isHidden ? '▲ Minimizar' : '▼ Configurar fecha y mapas';
+    };
 
     window.switchConfigSectorTab = function (tab) {
       const tabMain = document.getElementById('tabConfigMainStage');
@@ -2667,7 +2756,7 @@
       if (terraceFooterLogoUrlInput) terraceFooterLogoUrlInput.value = data?.terraceFooterLogoUrl || '';
       updateTerraceFooterLogoPreview(data?.terraceFooterLogoUrl || '');
       if (deleteDynamicEventBtn) {
-        deleteDynamicEventBtn.style.display = (currentAdminEvent !== 'fecha1' && currentAdminEvent !== 'fecha2') ? 'inline-block' : 'none';
+        deleteDynamicEventBtn.style.display = (currentAdminEvent !== 'fecha1') ? 'inline-block' : 'none';
       }
     }
 
@@ -2740,18 +2829,26 @@
     };
 
     window.eliminarFechaActual = async function () {
-      if (currentAdminEvent === 'fecha1' || currentAdminEvent === 'fecha2') {
-        alert('Las fechas principales (Fecha 1 y Fecha 2) no se eliminan; podés ocultarlas cambiando "Visible al público" a No.');
+      if (currentAdminEvent === 'fecha1') {
+        alert('La fecha principal (Fecha 1) no se puede borrar; podés ocultarla cambiando "Visible al público" a No.');
         return;
       }
       const nombre = getEventDisplayName(currentAdminEvent);
-      if (!confirm(`¿Seguro que querés eliminar la fecha "${nombre}"?\n\nPara solo ocultarla del público sin borrar nada, elegí "No, oculta" en Visible al público.`)) return;
+      if (!confirm(`¿Seguro que querés borrar la fecha "${nombre}" de la lista?`)) return;
       try {
-        await db.collection('eventos').doc(currentAdminEvent).delete();
+        if (currentAdminEvent === 'fecha2') {
+          await db.collection('config').doc('ultraVip_fecha2').set({
+            archived: true,
+            isPublic: false,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } else {
+          await db.collection('eventos').doc(currentAdminEvent).delete();
+        }
         switchAdminEvent('fecha1');
-        alert('🗑️ Fecha eliminada.');
+        alert('🗑️ Fecha borrada correctamente.');
       } catch (err) {
-        alert('❌ Error al eliminar: ' + err.message);
+        alert('❌ Error al borrar: ' + err.message);
       }
     };
 

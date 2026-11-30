@@ -1259,7 +1259,9 @@
       }
 
       function getAllBolEventKeys() {
-        const keys = ['fecha1', 'fecha2', ...Object.keys(dynamicEvents)];
+        const base = ['fecha1'];
+        if (!config2?.archived) base.push('fecha2');
+        const keys = [...base, ...Object.keys(dynamicEvents)];
         return keys.sort((a, b) => {
           const oa = Number(getBolEventConfig(a).sortOrder) || (a === 'fecha1' ? 1 : a === 'fecha2' ? 2 : 99);
           const ob = Number(getBolEventConfig(b).sortOrder) || (b === 'fecha1' ? 1 : b === 'fecha2' ? 2 : 99);
