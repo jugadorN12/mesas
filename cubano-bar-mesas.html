@@ -1671,6 +1671,9 @@
 
         <div id="masterPanel"
           style="display: none; margin-bottom: 20px; border-bottom: 1px solid var(--grey-line); padding-bottom: 20px;">
+          <div id="masterIngresadaBanner"
+            style="display:none; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(88,166,255,0.5); background: rgba(88,166,255,0.1); text-align: center;">
+          </div>
           <div class="sheet-eyebrow">CONTROL MAESTRO</div>
           <div style="margin-top: 10px; margin-bottom: 15px;">
             <input class="name-input" id="masterNameInput" type="text" placeholder="Nombre de la reserva"
@@ -1753,7 +1756,7 @@
             <button class="btn-master" data-status="libre">LIBRE (BORRAR)</button>
             <button class="btn-master" data-status="disputa">PENDIENTE (AMARILLO)</button>
             <button class="btn-master" data-status="aprobada">VENDIDA (ROJO)</button>
-            <button class="btn-master" data-status="ingresada">INGRESADA (ROJO)</button>
+            <button class="btn-master" data-status="ingresada">INGRESADA (AZUL)</button>
             <button class="btn-master btn-master-cortesia" data-status="cortesia"
               style="background:linear-gradient(145deg, #c084fc, #9333ea); border-color:#e9d5ff; color:#fff; font-weight:bold;">🎁
               CORTESÍA (VIOLETA)</button>
@@ -2967,6 +2970,34 @@
         document.getElementById("modalTitle").textContent = "Control Maestro";
 
         const current = estado[id];
+        const ingBanner = document.getElementById("masterIngresadaBanner");
+        if (ingBanner) {
+          if (current && current.status === "ingresada") {
+            const isCort = !!(current.esCortesia || current.cortesiaIngresada);
+            const titleColor = isCort ? "#c084fc" : "#58a6ff";
+            const borderColor = isCort ? "rgba(192,132,252,0.55)" : "rgba(88,166,255,0.55)";
+            const bgColor = isCort ? "rgba(147,51,234,0.14)" : "rgba(88,166,255,0.1)";
+            const horaStr = current.ingresadaAt
+              ? new Date(current.ingresadaAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + " hs (" + new Date(current.ingresadaAt).toLocaleDateString('es-AR') + ")"
+              : "";
+            ingBanner.style.borderColor = borderColor;
+            ingBanner.style.background = bgColor;
+            ingBanner.innerHTML = `
+              <div style="font-size:15px; font-weight:900; letter-spacing:0.6px; color:${titleColor}; margin-bottom:4px;">
+                ${isCort ? "🟣🔵 MESA DE CORTESÍA DENTRO DEL LOCAL" : "🔵 ESTA MESA YA INGRESÓ"}
+              </div>
+              <div style="font-size:12.5px; color:#e5e7eb; line-height:1.45;">
+                ${current.nombre ? `<b>Cliente:</b> ${escapeHtml(current.nombre)}<br>` : ""}
+                <b>Personas:</b> ${current.cantidadPersonas || 4}
+                ${horaStr ? `<br><b>Ingresó:</b> ${horaStr}` : ""}
+              </div>
+            `;
+            ingBanner.style.display = "block";
+          } else {
+            ingBanner.style.display = "none";
+            ingBanner.innerHTML = "";
+          }
+        }
         const masterNameInput = document.getElementById("masterNameInput");
         const masterNoteInput = document.getElementById("masterNoteInput");
 
