@@ -542,6 +542,59 @@
       border-color: var(--muted);
     }
 
+    /* Selector de Fechas en Boletería (estilo mapa público) */
+    .event-tabs-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin: 0 0 10px 0;
+    }
+
+    .event-tab-btn {
+      flex: 1 1 auto;
+      min-width: 105px;
+      max-width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #11131a;
+      color: #a1a6b3;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.25;
+      white-space: normal;
+      word-break: break-word;
+      text-align: center;
+    }
+
+    .event-tab-btn .tab-date {
+      color: #7d8392;
+      font-size: 0.9em;
+      font-weight: 700;
+    }
+
+    .event-tab-btn.active {
+      background: #1b1f2a;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .event-tab-btn.active .tab-date {
+      color: var(--green);
+    }
+
     /* Selector de Sector en Boletería */
     .sector-tabs-wrap {
       display: flex;
@@ -671,12 +724,6 @@
           de Boletería Activo</span>
         <span id="boleteriaEventTitle"
           style="font-size: 15px; font-weight: 800; color: var(--amber); letter-spacing: 0.5px;"></span>
-        <div style="margin-top:6px;">
-          <select id="boleteriaEventSelect"
-            style="background:#11131a; color:#fff; border:1px solid rgba(245,197,24,0.35); border-radius:6px; padding:4px 10px; font-size:12px; font-weight:700; max-width:100%;">
-            <option value="auto">Automático (turno de hoy)</option>
-          </select>
-        </div>
       </div>
       <div class="cash-tools" id="cashTools">
         <button class="btn-tool" id="btnCajaInicial">Caja Inicial</button>
@@ -696,6 +743,7 @@
     </div>
 
     <div class="map-wrap">
+      <div id="bolEventTabsWrap" class="event-tabs-wrap"></div>
       <div class="sector-tabs-wrap" id="sectorTabsWrap">
         <button type="button" id="tabSectorSalon" class="sector-tab-btn active">🏢 MAIN STAGE</button>
         <button type="button" id="tabSectorTerraza" class="sector-tab-btn">🌙 TERRACE SOUL</button>
@@ -1303,35 +1351,38 @@
         }
       }
 
-      function syncBolEventDropdown() {
-        const sel = document.getElementById('boleteriaEventSelect');
-        if (!sel) return;
+      function renderBolEventTabs(activeKey) {
+        const wrap = document.getElementById('bolEventTabsWrap');
+        if (!wrap) return;
         const keys = getAllBolEventKeys();
-        const prev = bolManualEvent;
-        sel.innerHTML = '<option value="auto">Automático (turno de hoy)</option>';
+        wrap.innerHTML = '';
         keys.forEach(k => {
           const c = getBolEventConfig(k);
-          const opt = document.createElement('option');
-          opt.value = k;
-          opt.textContent = (c.headingText || k) + (c.eventDate ? ' ' + c.eventDate : '');
-          sel.appendChild(opt);
-        });
-        sel.value = (prev !== 'auto' && keys.includes(prev)) ? prev : 'auto';
-      }
-
-      const bolSelectEl = document.getElementById('boleteriaEventSelect');
-      if (bolSelectEl) {
-        bolSelectEl.addEventListener('change', () => {
-          bolManualEvent = bolSelectEl.value || 'auto';
-          actualizarEventoBoleteria();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'event-tab-btn' + (k === activeKey ? ' active' : '');
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = c.headingText || (k === 'fecha1' ? 'DOMINGO 11' : k === 'fecha2' ? 'SÁBADO 10' : 'EVENTO');
+          btn.appendChild(titleSpan);
+          if (c.eventDate) {
+            const dateSpan = document.createElement('span');
+            dateSpan.className = 'tab-date';
+            dateSpan.textContent = c.eventDate;
+            btn.appendChild(dateSpan);
+          }
+          btn.onclick = () => {
+            bolManualEvent = k;
+            actualizarEventoBoleteria();
+          };
+          wrap.appendChild(btn);
         });
       }
 
       function actualizarEventoBoleteria() {
-        syncBolEventDropdown();
         const nuevoEvento = calcularEventoBoleteria();
         const eventChanged = (currentBolEvent !== nuevoEvento);
         currentBolEvent = nuevoEvento;
+        renderBolEventTabs(nuevoEvento);
 
         const banner = document.getElementById('boleteriaEventBanner');
         const title = document.getElementById('boleteriaEventTitle');
