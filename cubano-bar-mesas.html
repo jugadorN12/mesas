@@ -2337,7 +2337,11 @@
 
         const cfg = getEventConfig(currentEventKey);
         applyBgMedia(mapBgLayerEl, cfg.bgUrl);
-        cargarLogoEvento();
+        applyOverlayMedia(
+          eventLogoOverlay,
+          cfg.logoUrl,
+          cfg.eventName ? "Logo de " + cfg.eventName : "Logo del evento ULTRA VIP"
+        );
         if (legendEl) legendEl.textContent = "Sector MAIN STAGE: mesas 1 a 20 y mesas B, C, D";
       }
 
@@ -2598,6 +2602,26 @@
 
       const cfg = getEventConfig(currentEventKey);
 
+      // Configuración de sectores disponibles en esta fecha: 'ambos' | 'main_stage' | 'terrace_soul'
+      const sectorTabsWrap = document.getElementById("sectorTabsWrap");
+      const sectorMode = cfg.sectoresHabilitados || 'ambos';
+      if (sectorTabsWrap) {
+        if (sectorMode === 'main_stage') {
+          sectorTabsWrap.style.display = "none";
+          if (currentSector !== 'salon') {
+            setSector('salon');
+          }
+        } else if (sectorMode === 'terrace_soul') {
+          sectorTabsWrap.style.display = "none";
+          if (currentSector !== 'terraza') {
+            setSector('terraza');
+          }
+        } else {
+          // 'ambos'
+          sectorTabsWrap.style.display = "flex";
+        }
+      }
+
       const mapBgLayer = document.getElementById("mapBgLayer");
 
       if (currentSector === 'terraza') {
@@ -2645,26 +2669,6 @@
       const terrazaTextEl = document.querySelector("#tabSectorTerraza .sector-text");
       if (salonTextEl) salonTextEl.textContent = cfg.mainStageName || "MAIN STAGE";
       if (terrazaTextEl) terrazaTextEl.textContent = cfg.terraceSectorName || "TERRACE SOUL";
-
-      // Configuración de sectores disponibles en esta fecha: 'ambos' | 'main_stage' | 'terrace_soul'
-      const sectorTabsWrap = document.getElementById("sectorTabsWrap");
-      const sectorMode = cfg.sectoresHabilitados || 'ambos';
-      if (sectorTabsWrap) {
-        if (sectorMode === 'main_stage') {
-          sectorTabsWrap.style.display = "none";
-          if (currentSector !== 'salon') {
-            setSector('salon');
-          }
-        } else if (sectorMode === 'terrace_soul') {
-          sectorTabsWrap.style.display = "none";
-          if (currentSector !== 'terraza') {
-            setSector('terraza');
-          }
-        } else {
-          // 'ambos'
-          sectorTabsWrap.style.display = "flex";
-        }
-      }
 
       if (esMulti && eventTabsWrap) {
         singleHeadingWrap.style.display = "none";
