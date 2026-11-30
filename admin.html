@@ -1725,36 +1725,30 @@
 
     <!-- Selector Maestro de Evento / Fecha -->
     <section class="event-selector-card">
-      <div class="event-selector-group">
-        <span class="event-selector-title">ADMINISTRAR EVENTO:</span>
-        <button type="button" id="btnAdminFecha1" class="btn-event-selector"
-          style="padding: 9px 20px; border-radius: 8px; font-weight: 800; font-size: 13.5px; cursor: pointer; border: 2px solid var(--gold); background: var(--gold); color: #000; transition: all .2s;">📅
-          FECHA 1 (Principal)</button>
-        <button type="button" id="btnAdminFecha2" class="btn-event-selector"
-          style="padding: 9px 20px; border-radius: 8px; font-weight: 800; font-size: 13.5px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); background: transparent; color: #fff; transition: all .2s;">📅
-          FECHA 2 (Segunda)</button>
+      <div class="event-selector-group" style="width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="event-selector-title">ADMINISTRAR FECHA:</span>
+          <div id="adminEventButtonsWrap" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="btnAdminFecha1" class="btn-event-selector"
+              style="padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 2px solid var(--gold); background: var(--gold); color: #000; transition: all .2s;">📅
+              FECHA 1</button>
+            <button type="button" id="btnAdminFecha2" class="btn-event-selector"
+              style="padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); background: transparent; color: #fff; transition: all .2s;">📅
+              FECHA 2</button>
+          </div>
+          <button type="button" id="btnNewDynamicEvent" onclick="crearNuevaFecha()"
+            style="padding: 9px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 1px dashed var(--green); background: rgba(48,224,132,0.1); color: var(--green); transition: all .2s;">+ Nueva Fecha</button>
+        </div>
+        <span id="dobleFechaBadge" class="doble-fecha-badge">FECHAS ACTIVAS</span>
       </div>
-      <div class="control-box" style="gap: 10px;">
-        <label for="selectModoFechas" class="control-box-label"
-          style="cursor: pointer; font-weight: bold; color: var(--gold);">
-          👁️ Visibilidad en el mapa público:
-        </label>
-        <select id="selectModoFechas" class="control-box-select" style="font-weight: 600; min-width: 280px;">
-          <option value="fecha1">Solo Fecha 1 (Principal)</option>
-          <option value="fecha2">Solo Fecha 2 (Segunda)</option>
-          <option value="ambas_1_2">Ambas: Fecha 1 primero, Fecha 2 después</option>
-          <option value="ambas_2_1">Ambas: Fecha 2 primero, Fecha 1 después</option>
-        </select>
-        <span id="dobleFechaBadge" class="doble-fecha-badge">SOLO FECHA 1</span>
-      </div>
-      <div id="boleteriaControlWrap" class="control-box">
+      <div id="boleteriaControlWrap" class="control-box" style="display:flex; flex-wrap:wrap; gap:10px;">
         <label for="selectBoleteriaMode" class="control-box-label gold">
-          🚪 Turno Boletería:
+          🚪 Fecha en Boletería:
         </label>
         <select id="selectBoleteriaMode" class="control-box-select">
-          <option value="auto">Automático por horario (Sábado hasta Dom 7am / Domingo)</option>
-          <option value="fecha2">Forzar Sábado (Fecha 2)</option>
-          <option value="fecha1">Forzar Domingo (Fecha 1)</option>
+          <option value="auto">Automático por fecha calendario (cambio a las 7am)</option>
+          <option value="fecha1">Forzar Fecha 1</option>
+          <option value="fecha2">Forzar Fecha 2</option>
         </select>
       </div>
     </section>
@@ -1765,8 +1759,7 @@
         <span id="activeEventTitle" style="color: #fff; font-weight: bold; margin-left: 6px;">FECHA 1 (Principal)</span>
         <span id="activeCollectionTag" class="active-collection-tag">Colección: reservas</span>
       </div>
-      <span style="font-size: 12px; color: var(--muted);">Configuración, logo y reservas totalmente aislados de la otra
-        fecha.</span>
+      <span style="font-size: 12px; color: var(--muted);">Cada fecha tiene sus propios sectores, nombres, logos, videos y reservas aisladas.</span>
     </div>
 
     <h1>Administracion de reservas</h1>
@@ -2086,162 +2079,158 @@
       <div class="capture-toolbar"><button id="captureMap" class="capture-button" type="button">Capturar mapa
           exacto</button><span id="captureStatus" class="capture-status" aria-live="polite"></span></div>
     </section>
-    <section class="event-card">
-      <h2>Logo del evento en ULTRA VIP</h2>
-      <p>Pegá la URL pública del logo alojado en Cloudinary.</p>
-      <div class="event-controls">
-        <label>Nombre del evento<input id="eventNameInput" type="text" maxlength="50"
-            placeholder="Ej.: Fiesta aniversario"></label>
-        <label>URL pública del logo<input id="eventLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."
-            required></label>
-        <button id="saveEventLogo" type="button">Guardar logo</button>
-      </div>
-      <button id="removeEventLogo" type="button" class="delete">Quitar logo</button>
-      <div class="event-status" id="eventLogoStatus"></div>
-    </section>
-    <section class="event-card" id="eventBgCard">
-      <h2>Fondo temático del mapa</h2>
-      <p>Pegá la URL pública de la imagen (ej.: desde Cloudinary) para usar como fondo interactivo detrás del plano en
-        la fecha seleccionada.</p>
-      <div class="event-controls">
-        <label style="flex:2;">URL pública del fondo<input id="eventBgUrlInput" type="url"
-            placeholder="https://res.cloudinary.com/..."></label>
-        <button id="saveEventBg" type="button">Guardar fondo</button>
-      </div>
-      <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
-        <button id="removeEventBg" type="button" class="delete" style="width:auto; margin-top:0;">Quitar fondo</button>
-        <div id="eventBgPreview"
-          style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5);">
+    <!-- ======================================================== -->
+    <!-- CENTRO UNIFICADO DE CONFIGURACIÓN DE FECHA Y MAPAS       -->
+    <!-- ======================================================== -->
+    <section class="event-card" id="unifiedEventConfigSection" style="border: 1px solid rgba(255,189,62,0.35); padding: 20px; border-radius: 14px; background: rgba(255,255,255,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+        <div>
+          <h2 style="margin:0; color: var(--gold); font-size: 18px;">📅 Configuración de Fecha y Mapas</h2>
+          <p style="margin:4px 0 0; font-size: 12.5px; color: var(--muted);">Todo en un solo lugar para: <strong id="terraceActiveDateText" style="color:#fff;">FECHA ACTIVA</strong></p>
         </div>
-        <span id="eventBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+        <button id="deleteDynamicEventBtn" type="button" class="delete" onclick="eliminarFechaActual()" style="display:none; width:auto; margin:0; padding:8px 14px; font-size:12px;">🗑️ Eliminar esta fecha</button>
       </div>
-      <div class="event-status" id="eventBgStatus"></div>
-    </section>
-    <section class="event-card">
-      <h2>Encabezado de ULTRA VIP</h2>
-      <p>Personalizá el texto, la fecha, el tamaño y la tipografía del encabezado.</p>
-      <div class="heading-controls">
-        <label>Texto<input id="headingTextInput" type="text" maxlength="30" placeholder="ULTRA VIP"></label>
-        <label>Fecha<input id="headingDateInput" type="text" maxlength="24" placeholder="Ej.: 12 OCT"></label>
-        <label>Tamaño (px)<input id="headingSizeInput" type="number" min="10" max="40" value="17"></label>
-        <label>Tipografía<select id="headingFontInput">
-            <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
-            <option value="Inter, sans-serif">Inter</option>
-            <option value="Georgia, serif">Georgia</option>
-            <option value="Arial, sans-serif">Arial</option>
-          </select></label>
-        <button id="saveHeading" type="button">Guardar</button>
-      </div>
-      <div class="event-status" id="headingStatus"></div>
-    </section>
 
-    <section class="event-card" id="sectoresCard">
-      <h2>Sectores habilitados para esta fecha</h2>
-      <p>Elegí qué áreas del bar están activas para reservas en la fecha seleccionada.</p>
-      <div class="event-controls" style="align-items:flex-end;">
-        <label style="flex:2;">
-          Modo de sectores
-          <select id="selectSectoresMode"
-            style="background:#0d0d12; color:#fff; border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:14px; font-weight:700; width:100%; box-sizing:border-box;">
-            <option value="ambos">🟢 Ambos sectores (MAIN STAGE + TERRACE SOUL)</option>
-            <option value="main_stage">🏢 Solo MAIN STAGE (Salón)</option>
-            <option value="terrace_soul">🌙 Solo TERRACE SOUL (Terraza)</option>
-          </select>
-        </label>
-        <button id="saveSectoresMode" type="button" style="white-space:nowrap;">Guardar sectores</button>
-      </div>
-      <div class="event-status" id="sectoresModeStatus"></div>
-    </section>
-
-    <!-- Configuración Exclusiva de TERRACE SOUL -->
-    <div style="margin: 32px 0 16px; border-top: 1px dashed rgba(255,189,62,0.3); padding-top: 22px;">
-      <h3
-        style="color: var(--gold); font-size: 15px; letter-spacing: 1.2px; text-transform: uppercase; margin: 0 0 4px; display:flex; align-items:center; gap:8px;">
-        <span>🌙</span> SECTOR TERRACE SOUL (Al aire libre)
-      </h3>
-      <p style="font-size: 12.5px; color: var(--muted); margin: 0 0 12px;">Personalizá el logo, fondo temático y fecha
-        independientes para la terraza en esta fecha.</p>
-
-      <div
-        style="background: rgba(255, 189, 62, 0.12); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: 8px;">
-        <span>📌</span> Guardando cambios para: <span id="terraceActiveDateText"
-          style="color:#fff; text-decoration: underline;">FECHA ACTIVA</span>
-      </div>
-    </div>
-
-    <section class="event-card" id="terraceLogoCard">
-      <h2>Logo del evento en TERRACE SOUL</h2>
-      <p>Pegá la URL pública del logo que aparecerá arriba en el mapa de la terraza (alojado en Cloudinary).</p>
-      <div class="event-controls">
-        <label>Nombre del evento terraza<input id="terraceEventNameInput" type="text" maxlength="50"
-            placeholder="Ej.: Sunset Soul"></label>
-        <label style="flex:2;">URL pública del logo terraza<input id="terraceLogoUrlInput" type="url"
-            placeholder="https://res.cloudinary.com/..."></label>
-        <button id="saveTerraceLogo" type="button" onclick="guardarTerraceLogo()">Guardar logo terraza</button>
-      </div>
-      <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
-        <button id="removeTerraceLogo" type="button" class="delete" style="width:auto; margin-top:0;"
-          onclick="quitarTerraceLogo()">Quitar logo terraza</button>
-        <div id="terraceLogoPreview"
-          style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5); background-color: rgba(0,0,0,0.4);">
+      <!-- Bloque 1: Datos generales, visibilidad pública y sectores -->
+      <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+        <div style="font-size:12px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">1. Datos de la fecha y visibilidad</div>
+        <div class="heading-controls" style="margin-bottom:10px;">
+          <label>Nombre de la fecha<input id="headingTextInput" type="text" maxlength="30" placeholder="Ej.: SÁBADO 05"></label>
+          <label>Mes / Subtítulo<input id="headingDateInput" type="text" maxlength="24" placeholder="Ej.: DIC"></label>
+          <label>Fecha calendario (Boletería)<input id="calendarDateInput" type="date"></label>
+          <label style="max-width:90px;">Orden<input id="sortOrderInput" type="number" min="1" max="99" value="1"></label>
         </div>
-        <span id="terraceLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
-      </div>
-      <div class="event-status" id="terraceLogoStatus"></div>
-    </section>
-
-    <section class="event-card" id="terraceBgCard">
-      <h2>Fondo temático de TERRACE SOUL</h2>
-      <p>Pegá la URL pública de la imagen (ej.: Cloudinary) para usar como fondo interactivo detrás de las mesas de
-        terraza.</p>
-      <div class="event-controls">
-        <label style="flex:2;">URL pública del fondo terraza<input id="terraceBgUrlInput" type="url"
-            placeholder="https://res.cloudinary.com/..."></label>
-        <button id="saveTerraceBg" type="button" onclick="guardarTerraceBg()">Guardar fondo terraza</button>
-      </div>
-      <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
-        <button id="removeTerraceBg" type="button" class="delete" style="width:auto; margin-top:0;"
-          onclick="quitarTerraceBg()">Quitar fondo terraza</button>
-        <div id="terraceBgPreview"
-          style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5);">
+        <div class="event-controls" style="align-items:flex-end;">
+          <label>
+            👁️ Visible al público
+            <select id="isPublicSelect" style="background:#0d0d12; color:#fff; border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:13.5px; font-weight:700; width:100%; box-sizing:border-box;">
+              <option value="true">🟢 Sí, visible en el mapa</option>
+              <option value="false">🔒 No, oculta (borrador)</option>
+            </select>
+          </label>
+          <label style="flex:1.5;">
+            🗺️ Sectores habilitados
+            <select id="selectSectoresMode" style="background:#0d0d12; color:#fff; border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:13.5px; font-weight:700; width:100%; box-sizing:border-box;">
+              <option value="ambos">🟢 Ambos sectores (MAIN STAGE + TERRACE SOUL)</option>
+              <option value="main_stage">🏢 Solo MAIN STAGE (Salón)</option>
+              <option value="terrace_soul">🌙 Solo TERRACE SOUL (Terraza)</option>
+            </select>
+          </label>
+          <button id="saveDateGeneralBtn" type="button" onclick="guardarDatosFecha()" style="white-space:nowrap; background:var(--gold); color:#000; font-weight:800;">💾 Guardar fecha</button>
+          <button id="saveSectoresMode" type="button" style="display:none;">Guardar sectores</button>
         </div>
-        <span id="terraceBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+        <div class="event-status" id="headingStatus"></div>
+        <div class="event-status" id="sectoresModeStatus"></div>
       </div>
-      <div class="event-status" id="terraceBgStatus"></div>
-    </section>
 
-    <section class="event-card" id="terraceDateCard">
-      <h2>Fecha visible en el mapa de TERRACE SOUL</h2>
-      <p>Texto o fecha que se verá en el recuadro inferior debajo de las mesas (si lo dejás vacío, se toma la fecha del
-        evento).</p>
-      <div class="event-controls">
-        <label style="flex:2;">Fecha o texto a mostrar en terraza<input id="terraceDateInput" type="text" maxlength="30"
-            placeholder="Ej.: SÁBADO 15 NOV"></label>
-        <button id="saveTerraceDate" type="button" onclick="guardarTerraceDate()">Guardar fecha terraza</button>
+      <!-- Sub-pestañas para Main Stage y Terrace Soul -->
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <button type="button" id="tabConfigMainStage" onclick="switchConfigSectorTab('main')"
+          style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:2px solid var(--gold); background:rgba(255,189,62,0.16); color:var(--gold);">
+          🏢 MAIN STAGE (Salón)
+        </button>
+        <button type="button" id="tabConfigTerrace" onclick="switchConfigSectorTab('terrace')"
+          style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid rgba(255,255,255,0.2); background:transparent; color:#fff;">
+          🌙 TERRACE SOUL (Terraza)
+        </button>
       </div>
-      <div class="event-status" id="terraceDateStatus"></div>
-    </section>
 
-    <section class="event-card" id="terraceFooterLogoCard">
-      <h2>Logo inferior de TERRACE SOUL (debajo de la fecha)</h2>
-      <p>Pegá la URL pública del logo que aparecerá debajo de la fecha en el mapa de la terraza (alojado en Cloudinary).
-      </p>
-      <div class="event-controls">
-        <label style="flex:2;">URL pública del logo inferior<input id="terraceFooterLogoUrlInput" type="url"
-            placeholder="https://res.cloudinary.com/..."></label>
-        <button id="saveTerraceFooterLogo" type="button" onclick="guardarTerraceFooterLogo()">Guardar logo
-          inferior</button>
-      </div>
-      <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
-        <button id="removeTerraceFooterLogo" type="button" class="delete" style="width:auto; margin-top:0;"
-          onclick="quitarTerraceFooterLogo()">Quitar logo inferior</button>
-        <div id="terraceFooterLogoPreview"
-          style="display:none; width:70px; height:50px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5); background-color: rgba(0,0,0,0.4);">
+      <!-- Panel Pestaña 1: MAIN STAGE -->
+      <div id="panelConfigMainStage" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
+        <div class="event-controls" style="margin-bottom:12px;">
+          <label style="flex:1.5;">Nombre de este sector en el mapa<input id="mainStageNameInput" type="text" maxlength="40" placeholder="Ej.: SÁBADO 5 MAIN STAGE"></label>
+          <label>Tamaño texto encabezado (px)<input id="headingSizeInput" type="number" min="10" max="40" value="17"></label>
+          <label>Tipografía<select id="headingFontInput">
+              <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+              <option value="Inter, sans-serif">Inter</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="Arial, sans-serif">Arial</option>
+            </select></label>
+          <button id="saveHeading" type="button">Guardar estilo y nombre</button>
         </div>
-        <span id="terraceFooterLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
-          previa</span>
+
+        <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
+          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de MAIN STAGE (Imagen o Video)</strong>
+          <div class="event-controls">
+            <label>Nombre del evento<input id="eventNameInput" type="text" maxlength="50" placeholder="Ej.: Fiesta aniversario"></label>
+            <label style="flex:2;">URL pública (Cloudinary imagen o video)<input id="eventLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
+            <button id="saveEventLogo" type="button">Guardar logo</button>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+            <button id="removeEventLogo" type="button" class="delete" style="width:auto; margin-top:0;">Quitar logo</button>
+            <div id="eventLogoPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color:rgba(0,0,0,0.4);"></div>
+            <span id="eventLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+          </div>
+          <div class="event-status" id="eventLogoStatus"></div>
+        </div>
+
+        <div id="eventBgCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de MAIN STAGE (Imagen o Video)</strong>
+          <div class="event-controls">
+            <label style="flex:2;">URL pública del fondo<input id="eventBgUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
+            <button id="saveEventBg" type="button">Guardar fondo</button>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+            <button id="removeEventBg" type="button" class="delete" style="width:auto; margin-top:0;">Quitar fondo</button>
+            <div id="eventBgPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat; box-shadow:0 2px 6px rgba(0,0,0,0.5);"></div>
+            <span id="eventBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+          </div>
+          <div class="event-status" id="eventBgStatus"></div>
+        </div>
       </div>
-      <div class="event-status" id="terraceFooterLogoStatus"></div>
+
+      <!-- Panel Pestaña 2: TERRACE SOUL -->
+      <div id="panelConfigTerrace" style="display:none; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
+        <div class="event-controls" style="margin-bottom:12px;">
+          <label style="flex:1.5;">Nombre de este sector en el mapa<input id="terraceSectorNameInput" type="text" maxlength="40" placeholder="Ej.: SÁBADO 5 +25 TERRACE SOUL"></label>
+          <label style="flex:1.2;">Fecha o texto visible debajo del mapa<input id="terraceDateInput" type="text" maxlength="30" placeholder="Ej.: SÁBADO 05 DIC"></label>
+          <button id="saveTerraceDate" type="button" onclick="guardarTerraceDate()">Guardar nombre y fecha</button>
+        </div>
+        <div class="event-status" id="terraceDateStatus"></div>
+
+        <div id="terraceLogoCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
+          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de TERRACE SOUL (Imagen o Video)</strong>
+          <div class="event-controls">
+            <label>Nombre del evento terraza<input id="terraceEventNameInput" type="text" maxlength="50" placeholder="Ej.: Sunset Soul"></label>
+            <label style="flex:2;">URL pública del logo terraza<input id="terraceLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
+            <button id="saveTerraceLogo" type="button" onclick="guardarTerraceLogo()">Guardar logo terraza</button>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+            <button id="removeTerraceLogo" type="button" class="delete" style="width:auto; margin-top:0;" onclick="quitarTerraceLogo()">Quitar logo terraza</button>
+            <div id="terraceLogoPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);"></div>
+            <span id="terraceLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+          </div>
+          <div class="event-status" id="terraceLogoStatus"></div>
+        </div>
+
+        <div id="terraceBgCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de TERRACE SOUL (Imagen o Video)</strong>
+          <div class="event-controls">
+            <label style="flex:2;">URL pública del fondo terraza<input id="terraceBgUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
+            <button id="saveTerraceBg" type="button" onclick="guardarTerraceBg()">Guardar fondo terraza</button>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+            <button id="removeTerraceBg" type="button" class="delete" style="width:auto; margin-top:0;" onclick="quitarTerraceBg()">Quitar fondo terraza</button>
+            <div id="terraceBgPreview" style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat;"></div>
+            <span id="terraceBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+          </div>
+          <div class="event-status" id="terraceBgStatus"></div>
+        </div>
+
+        <div id="terraceFooterLogoCard" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+          <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo inferior de TERRACE SOUL (debajo de la fecha)</strong>
+          <div class="event-controls">
+            <label style="flex:2;">URL pública del logo inferior<input id="terraceFooterLogoUrlInput" type="url" placeholder="https://res.cloudinary.com/..."></label>
+            <button id="saveTerraceFooterLogo" type="button" onclick="guardarTerraceFooterLogo()">Guardar logo inferior</button>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+            <button id="removeTerraceFooterLogo" type="button" class="delete" style="width:auto; margin-top:0;" onclick="quitarTerraceFooterLogo()">Quitar logo inferior</button>
+            <div id="terraceFooterLogoPreview" style="display:none; width:70px; height:50px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);"></div>
+            <span id="terraceFooterLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista previa</span>
+          </div>
+          <div class="event-status" id="terraceFooterLogoStatus"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ======================================================== -->
@@ -2469,27 +2458,88 @@
     let calcSelectedPayment = null; // 'efectivo' | 'transferencia' | null
     let calcSelectedMesa = '';
 
-    // --- Control de Doble Evento / Fechas Aisladas ---
-    const btnAdminFecha1 = document.getElementById('btnAdminFecha1');
-    const btnAdminFecha2 = document.getElementById('btnAdminFecha2');
-    const selectModoFechas = document.getElementById('selectModoFechas');
+    // --- Control de Fechas Dinámicas y Aisladas ---
     const dobleFechaBadge = document.getElementById('dobleFechaBadge');
     const selectBoleteriaMode = document.getElementById('selectBoleteriaMode');
     const activeEventTitle = document.getElementById('activeEventTitle');
     const activeCollectionTag = document.getElementById('activeCollectionTag');
+    const calendarDateInput = document.getElementById('calendarDateInput');
+    const sortOrderInput = document.getElementById('sortOrderInput');
+    const isPublicSelect = document.getElementById('isPublicSelect');
+    const mainStageNameInput = document.getElementById('mainStageNameInput');
+    const terraceSectorNameInput = document.getElementById('terraceSectorNameInput');
+    const eventLogoPreview = document.getElementById('eventLogoPreview');
+    const eventLogoPreviewLabel = document.getElementById('eventLogoPreviewLabel');
+    const deleteDynamicEventBtn = document.getElementById('deleteDynamicEventBtn');
 
     let currentAdminEvent = 'fecha1';
     let configData1 = {};
     let configData2 = {};
+    let dynamicEvents = {};
     let reservasUnsub = null;
 
     function getActiveCollection() {
-      return currentAdminEvent === 'fecha1' ? 'reservas' : 'reservas_fecha2';
+      if (currentAdminEvent === 'fecha1') return 'reservas';
+      if (currentAdminEvent === 'fecha2') return 'reservas_fecha2';
+      return 'eventos/' + currentAdminEvent + '/reservas';
     }
 
-    function getActiveConfigDoc() {
-      return currentAdminEvent === 'fecha1' ? 'ultraVip' : 'ultraVip_fecha2';
+    function getActiveConfigRef() {
+      if (currentAdminEvent === 'fecha1') return db.collection('config').doc('ultraVip');
+      if (currentAdminEvent === 'fecha2') return db.collection('config').doc('ultraVip_fecha2');
+      return db.collection('eventos').doc(currentAdminEvent);
     }
+
+    function getEventConfig(eventKey) {
+      if (eventKey === 'fecha1') return configData1 || {};
+      if (eventKey === 'fecha2') return configData2 || {};
+      return dynamicEvents[eventKey] || {};
+    }
+
+    function getEventDisplayName(eventKey) {
+      const cfg = getEventConfig(eventKey);
+      const base = (cfg.headingText || (eventKey === 'fecha1' ? 'FECHA 1' : eventKey === 'fecha2' ? 'FECHA 2' : 'EVENTO')).trim();
+      const sub = (cfg.eventDate || '').trim();
+      return sub ? (base + ' ' + sub) : base;
+    }
+
+    function isEventPublic(eventKey) {
+      const cfg = getEventConfig(eventKey);
+      if (cfg.isPublic !== undefined) return !!cfg.isPublic;
+      const modo = configData1.modoFechas || (configData1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1');
+      if (eventKey === 'fecha1') return modo === 'fecha1' || modo.startsWith('ambas');
+      if (eventKey === 'fecha2') return modo === 'fecha2' || modo.startsWith('ambas');
+      return true;
+    }
+
+    function getAllAdminEventKeys() {
+      const keys = ['fecha1', 'fecha2', ...Object.keys(dynamicEvents)];
+      return keys.sort((a, b) => {
+        const oa = Number(getEventConfig(a).sortOrder) || (a === 'fecha1' ? 1 : a === 'fecha2' ? 2 : 99);
+        const ob = Number(getEventConfig(b).sortOrder) || (b === 'fecha1' ? 1 : b === 'fecha2' ? 2 : 99);
+        return oa - ob;
+      });
+    }
+
+    window.switchConfigSectorTab = function (tab) {
+      const tabMain = document.getElementById('tabConfigMainStage');
+      const tabTer = document.getElementById('tabConfigTerrace');
+      const panelMain = document.getElementById('panelConfigMainStage');
+      const panelTer = document.getElementById('panelConfigTerrace');
+      const isMain = tab !== 'terrace';
+      if (panelMain) panelMain.style.display = isMain ? 'block' : 'none';
+      if (panelTer) panelTer.style.display = isMain ? 'none' : 'block';
+      if (tabMain) {
+        tabMain.style.border = isMain ? '2px solid var(--gold)' : '1px solid rgba(255,255,255,0.2)';
+        tabMain.style.background = isMain ? 'rgba(255,189,62,0.16)' : 'transparent';
+        tabMain.style.color = isMain ? 'var(--gold)' : '#fff';
+      }
+      if (tabTer) {
+        tabTer.style.border = !isMain ? '2px solid var(--gold)' : '1px solid rgba(255,255,255,0.2)';
+        tabTer.style.background = !isMain ? 'rgba(255,189,62,0.16)' : 'transparent';
+        tabTer.style.color = !isMain ? 'var(--gold)' : '#fff';
+      }
+    };
 
     function isVideoMediaUrl(url) {
       if (!url || typeof url !== 'string') return false;
@@ -2519,7 +2569,7 @@
             videoEl.src = url;
             videoEl.load();
           }
-          videoEl.play().catch(() => {});
+          videoEl.play().catch(() => { });
         } else {
           if (videoEl) {
             videoEl.pause();
@@ -2580,13 +2630,28 @@
       });
     }
 
+    function updateEventLogoPreview(url) {
+      updateMediaPreview(eventLogoPreview, eventLogoPreviewLabel, url, 'contain');
+    }
+    if (eventLogoUrlInput) {
+      eventLogoUrlInput.addEventListener('input', () => {
+        updateEventLogoPreview(eventLogoUrlInput.value.trim());
+      });
+    }
+
     function populateConfigInputs(data) {
       eventNameInput.value = data?.eventName || '';
       eventLogoUrlInput.value = data?.logoUrl || '';
+      updateEventLogoPreview(data?.logoUrl || '');
       eventBgUrlInput.value = data?.bgUrl || '';
       updateBgPreview(data?.bgUrl || '');
-      headingTextInput.value = data?.headingText || (currentAdminEvent === 'fecha1' ? 'DOMINGO 11' : 'SÁBADO 10');
+      headingTextInput.value = data?.headingText || (currentAdminEvent === 'fecha1' ? 'DOMINGO 11' : currentAdminEvent === 'fecha2' ? 'SÁBADO 10' : 'NUEVA FECHA');
       headingDateInput.value = data?.eventDate !== undefined ? data.eventDate : 'OCT';
+      if (calendarDateInput) calendarDateInput.value = data?.calendarDate || '';
+      if (sortOrderInput) sortOrderInput.value = data?.sortOrder || (currentAdminEvent === 'fecha1' ? 1 : currentAdminEvent === 'fecha2' ? 2 : 3);
+      if (isPublicSelect) isPublicSelect.value = isEventPublic(currentAdminEvent) ? 'true' : 'false';
+      if (mainStageNameInput) mainStageNameInput.value = data?.mainStageName || '';
+      if (terraceSectorNameInput) terraceSectorNameInput.value = data?.terraceSectorName || '';
       headingSizeInput.value = data?.headingSize || 17;
       headingFontInput.value = data?.headingFont || "'Bebas Neue', sans-serif";
       const selSectores = document.getElementById('selectSectoresMode');
@@ -2601,7 +2666,121 @@
       if (terraceDateInput) terraceDateInput.value = data?.terraceDate || '';
       if (terraceFooterLogoUrlInput) terraceFooterLogoUrlInput.value = data?.terraceFooterLogoUrl || '';
       updateTerraceFooterLogoPreview(data?.terraceFooterLogoUrl || '');
+      if (deleteDynamicEventBtn) {
+        deleteDynamicEventBtn.style.display = (currentAdminEvent !== 'fecha1' && currentAdminEvent !== 'fecha2') ? 'inline-block' : 'none';
+      }
     }
+
+    function renderAdminEventButtons() {
+      const wrap = document.getElementById('adminEventButtonsWrap');
+      const keys = getAllAdminEventKeys();
+      if (wrap) {
+        wrap.innerHTML = '';
+        keys.forEach(key => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-event-selector';
+          const isActive = key === currentAdminEvent;
+          const pub = isEventPublic(key);
+          btn.textContent = (pub ? '🟢 ' : '🔒 ') + getEventDisplayName(key);
+          btn.style.cssText = `padding: 9px 15px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; transition: all .2s; border: 2px solid ${isActive ? 'var(--gold)' : 'rgba(255,255,255,0.2)'}; background: ${isActive ? 'var(--gold)' : 'transparent'}; color: ${isActive ? '#000' : '#fff'};`;
+          btn.onclick = () => switchAdminEvent(key);
+          wrap.appendChild(btn);
+        });
+      }
+      if (dobleFechaBadge) {
+        const pubCount = keys.filter(k => isEventPublic(k)).length;
+        dobleFechaBadge.textContent = pubCount === 0 ? 'NINGUNA PÚBLICA' : pubCount === 1 ? '1 FECHA PÚBLICA' : pubCount + ' FECHAS PÚBLICAS';
+        dobleFechaBadge.style.background = pubCount > 1 ? 'var(--blue)' : pubCount === 1 ? '#333' : '#7f1d1d';
+        dobleFechaBadge.style.color = '#fff';
+      }
+      if (selectBoleteriaMode) {
+        const prev = selectBoleteriaMode.value || configData1.boleteriaOverride || 'auto';
+        selectBoleteriaMode.innerHTML = '<option value="auto">Automático por fecha calendario (cambio a las 7am)</option>';
+        keys.forEach(key => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = 'Forzar: ' + getEventDisplayName(key);
+          selectBoleteriaMode.appendChild(opt);
+        });
+        selectBoleteriaMode.value = keys.includes(prev) ? prev : 'auto';
+      }
+      if (activeEventTitle) activeEventTitle.textContent = getEventDisplayName(currentAdminEvent);
+      if (activeCollectionTag) activeCollectionTag.textContent = 'Colección: ' + getActiveCollection();
+      updateTerraceActiveBadge();
+    }
+
+    window.crearNuevaFecha = async function () {
+      const nombre = prompt('Nombre de la nueva fecha (ej: LUNES 07 o SÁBADO 12 ANIVERSARIO):');
+      if (!nombre || !nombre.trim()) return;
+      const sub = prompt('Mes o subtítulo corto (ej: DIC) - opcional:', 'DIC') || '';
+      const cal = prompt('Fecha calendario para Boletería (formato AAAA-MM-DD, ej: 2026-12-12) - opcional:', '') || '';
+      const newId = 'ev_' + Date.now();
+      const nextOrder = getAllAdminEventKeys().length + 1;
+      try {
+        await db.collection('eventos').doc(newId).set({
+          headingText: nombre.trim().toUpperCase(),
+          eventDate: sub.trim().toUpperCase(),
+          calendarDate: cal.trim(),
+          sortOrder: nextOrder,
+          isPublic: true,
+          sectoresHabilitados: 'ambos',
+          mainStageName: nombre.trim().toUpperCase() + ' MAIN STAGE',
+          terraceSectorName: nombre.trim().toUpperCase() + ' TERRACE SOUL',
+          headingSize: 17,
+          headingFont: "'Bebas Neue', sans-serif",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        switchAdminEvent(newId);
+        alert('✅ Nueva fecha creada. Ya podés configurar sus sectores, logos o videos.');
+      } catch (err) {
+        alert('❌ No se pudo crear la fecha: ' + err.message);
+      }
+    };
+
+    window.eliminarFechaActual = async function () {
+      if (currentAdminEvent === 'fecha1' || currentAdminEvent === 'fecha2') {
+        alert('Las fechas principales (Fecha 1 y Fecha 2) no se eliminan; podés ocultarlas cambiando "Visible al público" a No.');
+        return;
+      }
+      const nombre = getEventDisplayName(currentAdminEvent);
+      if (!confirm(`¿Seguro que querés eliminar la fecha "${nombre}"?\n\nPara solo ocultarla del público sin borrar nada, elegí "No, oculta" en Visible al público.`)) return;
+      try {
+        await db.collection('eventos').doc(currentAdminEvent).delete();
+        switchAdminEvent('fecha1');
+        alert('🗑️ Fecha eliminada.');
+      } catch (err) {
+        alert('❌ Error al eliminar: ' + err.message);
+      }
+    };
+
+    window.guardarDatosFecha = async function () {
+      const btn = document.getElementById('saveDateGeneralBtn');
+      const targetName = getEventDisplayName(currentAdminEvent);
+      const isPub = isPublicSelect ? (isPublicSelect.value === 'true') : true;
+      const modoSectores = document.getElementById('selectSectoresMode')?.value || 'ambos';
+      if (btn) btn.disabled = true;
+      if (headingStatus) headingStatus.textContent = 'Guardando datos de la fecha...';
+      try {
+        await getActiveConfigRef().set({
+          headingText: headingTextInput.value.trim() || 'EVENTO',
+          eventDate: headingDateInput.value.trim(),
+          calendarDate: calendarDateInput ? calendarDateInput.value.trim() : '',
+          sortOrder: Number(sortOrderInput ? sortOrderInput.value : 1) || 1,
+          isPublic: isPub,
+          sectoresHabilitados: modoSectores,
+          updatedAt: Date.now(),
+          updatedBy: auth.currentUser?.email || 'admin'
+        }, { merge: true });
+        if (headingStatus) headingStatus.textContent = '✅ Datos de "' + targetName + '" guardados.';
+        if (sectoresModeStatus) sectoresModeStatus.textContent = '';
+      } catch (err) {
+        if (headingStatus) headingStatus.textContent = '❌ Error: ' + err.message;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
 
     function listenReservas() {
       if (reservasUnsub) {
@@ -2622,53 +2801,10 @@
     }
 
     function switchAdminEvent(newEventKey) {
-      if (currentAdminEvent === newEventKey) return;
       currentAdminEvent = newEventKey;
-
-      if (currentAdminEvent === 'fecha1') {
-        btnAdminFecha1.style.background = 'var(--gold)';
-        btnAdminFecha1.style.color = '#000';
-        btnAdminFecha1.style.borderColor = 'var(--gold)';
-        btnAdminFecha2.style.background = 'transparent';
-        btnAdminFecha2.style.color = '#fff';
-        btnAdminFecha2.style.borderColor = 'rgba(255,255,255,0.2)';
-        activeEventTitle.textContent = 'FECHA 1 (' + (configData1.headingText || 'DOMINGO 11') + ' ' + (configData1.eventDate || 'OCT') + ')';
-        activeCollectionTag.textContent = 'Colección: reservas';
-        populateConfigInputs(configData1);
-        updateTerraceActiveBadge();
-      } else {
-        btnAdminFecha2.style.background = 'var(--gold)';
-        btnAdminFecha2.style.color = '#000';
-        btnAdminFecha2.style.borderColor = 'var(--gold)';
-        btnAdminFecha1.style.background = 'transparent';
-        btnAdminFecha1.style.color = '#fff';
-        btnAdminFecha1.style.borderColor = 'rgba(255,255,255,0.2)';
-        activeEventTitle.textContent = 'FECHA 2 (' + (configData2.headingText || 'SÁBADO 10') + ' ' + (configData2.eventDate || 'OCT') + ')';
-        activeCollectionTag.textContent = 'Colección: reservas_fecha2';
-        populateConfigInputs(configData2);
-        updateTerraceActiveBadge();
-      }
-
+      renderAdminEventButtons();
+      populateConfigInputs(getEventConfig(currentAdminEvent));
       listenReservas();
-    }
-
-    btnAdminFecha1.addEventListener('click', () => switchAdminEvent('fecha1'));
-    btnAdminFecha2.addEventListener('click', () => switchAdminEvent('fecha2'));
-
-    if (selectModoFechas) {
-      selectModoFechas.addEventListener('change', async () => {
-        const nuevoModo = selectModoFechas.value;
-        const esDoble = nuevoModo.startsWith('ambas');
-        try {
-          await db.collection('config').doc('ultraVip').set({
-            modoFechas: nuevoModo,
-            dobleFechaActiva: esDoble,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          alert('Error al cambiar modo de fechas: ' + err.message);
-        }
-      });
     }
 
     if (selectBoleteriaMode) {
@@ -2679,7 +2815,7 @@
             updatedAt: Date.now()
           }, { merge: true });
         } catch (err) {
-          alert('Error al cambiar modo de boletería: ' + err.message);
+          alert('Error al cambiar fecha de boletería: ' + err.message);
         }
       });
     }
@@ -2687,44 +2823,10 @@
     db.collection('config').doc('ultraVip').onSnapshot(doc => {
       if (doc.exists) {
         configData1 = doc.data();
-        let modo = configData1.modoFechas;
-        if (!modo) {
-          modo = configData1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1';
-        }
-        if (selectModoFechas) {
-          selectModoFechas.value = modo;
-        }
-
-        if (dobleFechaBadge) {
-          if (modo === 'fecha2') {
-            dobleFechaBadge.textContent = 'SOLO FECHA 2';
-            dobleFechaBadge.style.background = '#8b5cf6';
-          } else if (modo === 'ambas_1_2') {
-            dobleFechaBadge.textContent = 'AMBAS (F1 → F2)';
-            dobleFechaBadge.style.background = 'var(--blue)';
-          } else if (modo === 'ambas_2_1') {
-            dobleFechaBadge.textContent = 'AMBAS (F2 → F1)';
-            dobleFechaBadge.style.background = 'var(--blue)';
-          } else {
-            dobleFechaBadge.textContent = 'SOLO FECHA 1';
-            dobleFechaBadge.style.background = '#333';
-          }
-          dobleFechaBadge.style.color = '#fff';
-        }
-
-        // En el admin, siempre permitimos ver y cambiar entre Fecha 1 y Fecha 2
-        if (btnAdminFecha2) {
-          btnAdminFecha2.style.display = 'inline-block';
-        }
-        const bolWrap = document.getElementById('boleteriaControlWrap');
-        if (bolWrap) {
-          bolWrap.style.display = modo.startsWith('ambas') ? 'flex' : 'none';
-        }
-
         if (selectBoleteriaMode) {
           selectBoleteriaMode.value = configData1.boleteriaOverride || 'auto';
         }
-        btnAdminFecha1.textContent = '📅 ' + (configData1.headingText || 'DOMINGO 11') + (configData1.eventDate ? ' ' + configData1.eventDate : '');
+        renderAdminEventButtons();
         if (currentAdminEvent === 'fecha1') {
           populateConfigInputs(configData1);
         }
@@ -2734,12 +2836,11 @@
     db.collection('config').doc('ultraVip_fecha2').onSnapshot(async doc => {
       if (doc.exists) {
         configData2 = doc.data();
-        btnAdminFecha2.textContent = '📅 ' + (configData2.headingText || 'SÁBADO 10') + (configData2.eventDate ? ' ' + configData2.eventDate : ' OCT');
+        renderAdminEventButtons();
         if (currentAdminEvent === 'fecha2') {
           populateConfigInputs(configData2);
         }
       } else {
-        // Inicializar automáticamente con SÁBADO 10 OCT
         try {
           await db.collection('config').doc('ultraVip_fecha2').set({
             headingText: 'SÁBADO 10',
@@ -2750,6 +2851,20 @@
             logoUrl: ''
           }, { merge: true });
         } catch (_) { }
+      }
+    });
+
+    db.collection('eventos').onSnapshot(snapshot => {
+      dynamicEvents = {};
+      snapshot.forEach(doc => {
+        dynamicEvents[doc.id] = doc.data();
+      });
+      if (currentAdminEvent !== 'fecha1' && currentAdminEvent !== 'fecha2' && !dynamicEvents[currentAdminEvent]) {
+        currentAdminEvent = 'fecha1';
+      }
+      renderAdminEventButtons();
+      if (currentAdminEvent !== 'fecha1' && currentAdminEvent !== 'fecha2') {
+        populateConfigInputs(getEventConfig(currentAdminEvent));
       }
     });
 
@@ -2774,9 +2889,9 @@
     logout.addEventListener('click', () => auth.signOut());
     resetAll.addEventListener('click', async () => {
       const targetCol = getActiveCollection();
-      const targetName = currentAdminEvent === 'fecha1' ? 'FECHA 1 (Principal)' : 'FECHA 2 (Segunda)';
-      if (!confirm(`Esto liberará TODAS las mesas de la ${targetName}.\n\nColección afectada: ${targetCol}.\nLa otra fecha NO será modificada. ¿Continuar?`)) return;
-      if (!confirm(`Confirmación final: todas las mesas de ${targetName} volverán a estar libres.`)) return;
+      const targetName = getEventDisplayName(currentAdminEvent);
+      if (!confirm(`Esto liberará TODAS las mesas de "${targetName}".\n\nColección afectada: ${targetCol}.\nLas demás fechas NO serán modificadas. ¿Continuar?`)) return;
+      if (!confirm(`Confirmación final: todas las mesas de "${targetName}" volverán a estar libres.`)) return;
       resetAll.disabled = true; resetAll.textContent = 'Reseteando...';
       try {
         const snapshot = await db.collection(targetCol).get();
@@ -2789,7 +2904,7 @@
         }
 
         await batch.commit();
-        alert(`Todas las mesas de la ${targetName} quedaron libres.`);
+        alert(`Todas las mesas de "${targetName}" quedaron libres.`);
         render();
       } catch (e) { alert('No se pudo resetear: ' + e.message); }
       resetAll.disabled = false; resetAll.textContent = 'Resetear mesas';
@@ -2802,59 +2917,59 @@
     }
     function renderPrintReport() {
       const data = load();
-      const eventName = headingTextInput.value.trim() || (currentAdminEvent === 'fecha1' ? 'ULTRA VIP' : 'SEGUNDA FECHA');
+      const eventName = headingTextInput.value.trim() || getEventDisplayName(currentAdminEvent);
       const eventDate = headingDateInput.value.trim();
-      const eventTag = currentAdminEvent === 'fecha1' ? 'FECHA 1' : 'FECHA 2';
+      const eventTag = getEventDisplayName(currentAdminEvent);
       const rows = TABLE_ORDER.map(mesa => {
         const reserva = data[mesa], state = printStatusLabel(reserva);
         const mesaLabel = mesa.startsWith('T-') ? (mesa.replace('T-', '') + ' (TERRACE SOUL)') : (mesa + ' (MAIN STAGE)');
         return '<tr><td>' + escapeHtml(mesaLabel) + '</td><td>' + escapeHtml(reserva?.nombre || '-') + '</td><td class="print-status ' + state.className + '">' + state.label + '</td><td class="print-amount">&nbsp;</td><td>' + (reserva?.ts ? formatDate(reserva.ts) : '-') + '</td></tr>';
       }).join('');
-      printReport.innerHTML = '<h1>CUBANO BAR - Estado de mesas (' + eventTag + ')</h1><p><strong>Evento:</strong> ' + escapeHtml(eventName) + (eventDate ? ' | <strong>Fecha:</strong> ' + escapeHtml(eventDate) : '') + '</p><p>Impreso: ' + new Date().toLocaleString('es-AR') + '</p><table class="print-table"><thead><tr><th>Mesa</th><th>Nombre / reserva</th><th>Estado</th><th>Monto</th><th>Fecha y hora</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      printReport.innerHTML = '<h1>CUBANO BAR - Estado de mesas (' + escapeHtml(eventTag) + ')</h1><p><strong>Evento:</strong> ' + escapeHtml(eventName) + (eventDate ? ' | <strong>Fecha:</strong> ' + escapeHtml(eventDate) : '') + '</p><p>Impreso: ' + new Date().toLocaleString('es-AR') + '</p><table class="print-table"><thead><tr><th>Mesa</th><th>Nombre / reserva</th><th>Estado</th><th>Monto</th><th>Fecha y hora</th></tr></thead><tbody>' + rows + '</tbody></table>';
     }
     printStatus.addEventListener('click', () => { renderPrintReport(); window.print(); });
 
     saveHeading.addEventListener('click', async () => {
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? 'Fecha 1' : 'Fecha 2';
+      const targetName = getEventDisplayName(currentAdminEvent);
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
+          mainStageName: mainStageNameInput ? mainStageNameInput.value.trim() : '',
           headingText: headingTextInput.value.trim() || 'ULTRA VIP',
           eventDate: headingDateInput.value.trim(),
           headingSize: Math.max(10, Math.min(40, Number(headingSizeInput.value) || 17)),
           headingFont: headingFontInput.value,
           updatedAt: Date.now()
         }, { merge: true });
-        headingStatus.textContent = 'Encabezado de ' + targetName + ' actualizado.';
+        headingStatus.textContent = '✅ Estilo y nombre de Main Stage (' + targetName + ') actualizado.';
       } catch (_) { headingStatus.textContent = 'No se pudo actualizar el encabezado.'; }
     });
     saveEventLogo.addEventListener('click', async () => {
       const logoUrl = eventLogoUrlInput.value.trim();
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? 'Fecha 1' : 'Fecha 2';
+      const targetName = getEventDisplayName(currentAdminEvent);
       if (!logoUrl) { eventLogoStatus.textContent = 'Pegá la URL pública del logo.'; return; }
       saveEventLogo.disabled = true; eventLogoStatus.textContent = 'Guardando logo...';
       try {
-        await db.collection('config').doc(targetDoc).set({ eventName: eventNameInput.value.trim(), logoUrl, updatedAt: Date.now(), updatedBy: auth.currentUser.email }, { merge: true });
-        eventLogoStatus.textContent = 'Logo de ' + targetName + ' publicado correctamente.';
+        await getActiveConfigRef().set({ eventName: eventNameInput.value.trim(), logoUrl, updatedAt: Date.now(), updatedBy: auth.currentUser.email }, { merge: true });
+        updateEventLogoPreview(logoUrl);
+        eventLogoStatus.textContent = '✅ Logo de ' + targetName + ' publicado correctamente.';
       } catch (error) { eventLogoStatus.textContent = 'No se pudo guardar el logo.'; }
       saveEventLogo.disabled = false;
     });
     removeEventLogo.addEventListener('click', async () => {
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? 'Fecha 1' : 'Fecha 2';
+      const targetName = getEventDisplayName(currentAdminEvent);
       try {
-        await db.collection('config').doc(targetDoc).set({ logoUrl: '', eventName: '', updatedAt: Date.now() }, { merge: true });
+        await getActiveConfigRef().set({ logoUrl: '', eventName: '', updatedAt: Date.now() }, { merge: true });
+        eventLogoUrlInput.value = '';
+        updateEventLogoPreview('');
         eventLogoStatus.textContent = 'Logo de ' + targetName + ' quitado del mapa.';
       } catch (_) { eventLogoStatus.textContent = 'No se pudo quitar el logo.'; }
     });
 
     saveEventBg.addEventListener('click', async () => {
       const bgUrl = eventBgUrlInput.value.trim();
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? 'Fecha 1' : 'Fecha 2';
+      const targetName = getEventDisplayName(currentAdminEvent);
       if (!bgUrl) {
-        eventBgStatus.textContent = 'Pegá la URL pública de la imagen de fondo.';
+        eventBgStatus.textContent = 'Pegá la URL pública de la imagen o video de fondo.';
         return;
       }
       if (!bgUrl.startsWith('http://') && !bgUrl.startsWith('https://')) {
@@ -2864,13 +2979,13 @@
       saveEventBg.disabled = true;
       eventBgStatus.textContent = 'Guardando fondo...';
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           bgUrl,
           updatedAt: Date.now(),
           updatedBy: auth.currentUser?.email || 'admin'
         }, { merge: true });
         updateBgPreview(bgUrl);
-        eventBgStatus.textContent = 'Fondo de ' + targetName + ' guardado correctamente.';
+        eventBgStatus.textContent = '✅ Fondo de ' + targetName + ' guardado correctamente.';
       } catch (error) {
         console.error(error);
         eventBgStatus.textContent = 'No se pudo guardar el fondo: ' + error.message;
@@ -2879,10 +2994,9 @@
     });
 
     removeEventBg.addEventListener('click', async () => {
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? 'Fecha 1' : 'Fecha 2';
+      const targetName = getEventDisplayName(currentAdminEvent);
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           bgUrl: '',
           updatedAt: Date.now()
         }, { merge: true });
@@ -2900,19 +3014,18 @@
 
     if (saveSectoresMode) {
       saveSectoresMode.addEventListener('click', async () => {
-        const targetDoc = getActiveConfigDoc();
-        const targetName = currentAdminEvent === 'fecha1' ? 'Fecha 1' : 'Fecha 2';
+        const targetName = getEventDisplayName(currentAdminEvent);
         const modo = selectSectoresMode ? selectSectoresMode.value : 'ambos';
         saveSectoresMode.disabled = true;
         if (sectoresModeStatus) sectoresModeStatus.textContent = 'Guardando sectores...';
         try {
-          await db.collection('config').doc(targetDoc).set({
+          await getActiveConfigRef().set({
             sectoresHabilitados: modo,
             updatedAt: Date.now(),
             updatedBy: auth.currentUser?.email || 'admin'
           }, { merge: true });
           if (sectoresModeStatus) {
-            sectoresModeStatus.textContent = 'Sectores de ' + targetName + ' guardados correctamente.';
+            sectoresModeStatus.textContent = '✅ Sectores de ' + targetName + ' guardados correctamente.';
             setTimeout(() => { if (sectoresModeStatus) sectoresModeStatus.textContent = ''; }, 3500);
           }
         } catch (err) {
@@ -2932,11 +3045,7 @@
     function updateTerraceActiveBadge() {
       const el = document.getElementById('terraceActiveDateText');
       if (!el) return;
-      if (currentAdminEvent === 'fecha1') {
-        el.textContent = 'FECHA 1: ' + (configData1.headingText || 'SÁBADO 7') + ' ' + (configData1.eventDate || 'NOV');
-      } else {
-        el.textContent = 'FECHA 2: ' + (configData2.headingText || 'DOMINGO 08') + ' ' + (configData2.eventDate || 'NOV');
-      }
+      el.textContent = getEventDisplayName(currentAdminEvent);
     }
 
     window.guardarTerraceLogo = async function () {
@@ -2945,8 +3054,7 @@
       const status = document.getElementById('terraceLogoStatus');
       const btn = document.getElementById('saveTerraceLogo');
       const logoUrl = input ? input.value.trim() : '';
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
 
       if (!logoUrl) {
         alert('⚠️ Pegá la URL pública del logo de terraza antes de guardar.');
@@ -2960,7 +3068,7 @@
         status.textContent = '⏳ Guardando logo terraza...';
       }
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           terraceEventName: nameInput ? nameInput.value.trim() : '',
           terraceLogoUrl: logoUrl,
           updatedAt: Date.now(),
@@ -2986,10 +3094,9 @@
     window.quitarTerraceLogo = async function () {
       const input = document.getElementById('terraceLogoUrlInput');
       const status = document.getElementById('terraceLogoStatus');
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           terraceLogoUrl: '',
           terraceEventName: '',
           updatedAt: Date.now()
@@ -3011,8 +3118,7 @@
       const status = document.getElementById('terraceBgStatus');
       const btn = document.getElementById('saveTerraceBg');
       const bgUrl = input ? input.value.trim() : '';
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
 
       if (!bgUrl) {
         alert('⚠️ Por favor pegá la URL pública de la imagen de fondo de terraza.');
@@ -3031,7 +3137,7 @@
         status.textContent = '⏳ Guardando fondo para ' + targetName + '...';
       }
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           terraceBgUrl: bgUrl,
           updatedAt: Date.now(),
           updatedBy: auth.currentUser?.email || 'admin'
@@ -3056,10 +3162,9 @@
     window.quitarTerraceBg = async function () {
       const input = document.getElementById('terraceBgUrlInput');
       const status = document.getElementById('terraceBgStatus');
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           terraceBgUrl: '',
           updatedAt: Date.now()
         }, { merge: true });
@@ -3079,18 +3184,19 @@
       const input = document.getElementById('terraceDateInput');
       const status = document.getElementById('terraceDateStatus');
       const btn = document.getElementById('saveTerraceDate');
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
       const dateVal = input ? input.value.trim() : '';
+      const sectorName = terraceSectorNameInput ? terraceSectorNameInput.value.trim() : '';
 
       if (btn) btn.disabled = true;
       if (status) {
         status.style.display = 'block';
         status.style.color = '#ffbd3e';
-        status.textContent = '⏳ Guardando fecha...';
+        status.textContent = '⏳ Guardando nombre y fecha...';
       }
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
+          terraceSectorName: sectorName,
           terraceDate: dateVal,
           updatedAt: Date.now(),
           updatedBy: auth.currentUser?.email || 'admin'
@@ -3117,8 +3223,7 @@
       const status = document.getElementById('terraceFooterLogoStatus');
       const btn = document.getElementById('saveTerraceFooterLogo');
       const logoUrl = input ? input.value.trim() : '';
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
 
       if (!logoUrl) {
         alert('⚠️ Por favor pegá la URL pública del logo inferior de terraza.');
@@ -3137,7 +3242,7 @@
         status.textContent = '⏳ Guardando logo inferior para ' + targetName + '...';
       }
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           terraceFooterLogoUrl: logoUrl,
           updatedAt: Date.now(),
           updatedBy: auth.currentUser?.email || 'admin'
@@ -3162,10 +3267,9 @@
     window.quitarTerraceFooterLogo = async function () {
       const input = document.getElementById('terraceFooterLogoUrlInput');
       const status = document.getElementById('terraceFooterLogoStatus');
-      const targetDoc = getActiveConfigDoc();
-      const targetName = currentAdminEvent === 'fecha1' ? (configData1.headingText || 'Fecha 1') : (configData2.headingText || 'Fecha 2');
+      const targetName = getEventDisplayName(currentAdminEvent);
       try {
-        await db.collection('config').doc(targetDoc).set({
+        await getActiveConfigRef().set({
           terraceFooterLogoUrl: '',
           updatedAt: Date.now()
         }, { merge: true });

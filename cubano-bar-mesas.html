@@ -2259,7 +2259,7 @@
         if (ultraVipReserveBtn) ultraVipReserveBtn.style.display = "none";
         applyOverlayMedia(eventLogoOverlay, "");
 
-        const cfg = currentEventKey === 'fecha1' ? configFecha1 : configFecha2;
+        const cfg = getEventConfig(currentEventKey);
 
         // Fondo temático de terraza (imagen o video)
         applyBgMedia(mapBgLayerEl, cfg.terraceBgUrl || cfg.bgUrl);
@@ -2295,7 +2295,7 @@
         const terraceFooterLogoEl = document.getElementById("terraceFooterLogoOverlay");
         applyOverlayMedia(terraceFooterLogoEl, "");
 
-        const cfg = currentEventKey === 'fecha1' ? configFecha1 : configFecha2;
+        const cfg = getEventConfig(currentEventKey);
         applyBgMedia(mapBgLayerEl, cfg.bgUrl);
         cargarLogoEvento();
         if (legendEl) legendEl.textContent = "Sector MAIN STAGE: mesas 1 a 20 y mesas B, C, D";
@@ -2326,10 +2326,42 @@
     let currentEventKey = 'fecha1';
     let configFecha1 = {};
     let configFecha2 = {};
+    let dynamicEvents = {};
+    let logoListenersStarted = false;
     let reservasUnsub = null;
 
+    function getEventConfig(key) {
+      if (key === 'fecha1') return configFecha1 || {};
+      if (key === 'fecha2') return configFecha2 || {};
+      return dynamicEvents[key] || {};
+    }
+
     function getActiveReservasCollection() {
-      return currentEventKey === 'fecha1' ? 'reservas' : 'reservas_fecha2';
+      if (currentEventKey === 'fecha1') return 'reservas';
+      if (currentEventKey === 'fecha2') return 'reservas_fecha2';
+      return 'eventos/' + currentEventKey + '/reservas';
+    }
+
+    function isPublicEvent(key) {
+      const cfg = getEventConfig(key);
+      if (cfg.isPublic !== undefined) return !!cfg.isPublic;
+      const modo = configFecha1.modoFechas || (configFecha1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1');
+      if (key === 'fecha1') return modo === 'fecha1' || modo.startsWith('ambas');
+      if (key === 'fecha2') return modo === 'fecha2' || modo.startsWith('ambas');
+      return true;
+    }
+
+    function getPublicEventKeys() {
+      const all = ['fecha1', 'fecha2', ...Object.keys(dynamicEvents)];
+      const pub = all.filter(k => isPublicEvent(k));
+      const modo = configFecha1.modoFechas || (configFecha1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1');
+      return pub.sort((a, b) => {
+        const ca = getEventConfig(a);
+        const cb = getEventConfig(b);
+        const oa = ca.sortOrder !== undefined ? Number(ca.sortOrder) : (a === 'fecha1' ? (modo === 'ambas_2_1' ? 2 : 1) : a === 'fecha2' ? (modo === 'ambas_2_1' ? 1 : 2) : 99);
+        const ob = cb.sortOrder !== undefined ? Number(cb.sortOrder) : (b === 'fecha1' ? (modo === 'ambas_2_1' ? 2 : 1) : b === 'fecha2' ? (modo === 'ambas_2_1' ? 1 : 2) : 99);
+        return oa - ob;
+      });
     }
 
     const eventLogoOverlay = document.getElementById("eventLogoOverlay");
@@ -2498,26 +2530,20 @@
     let userHasChosenEvent = false;
 
     function aplicarConfiguracionActiva() {
-      const modo = configFecha1.modoFechas || (configFecha1.dobleFechaActiva ? 'ambas_1_2' : 'fecha1');
-      const esDoble = modo.startsWith('ambas');
+      const publicKeys = getPublicEventKeys();
+      const esMulti = publicKeys.length > 1;
 
-      if (esDoble) {
-        if (!userHasChosenEvent) {
-          const defaultKey = (modo === 'ambas_2_1') ? 'fecha2' : 'fecha1';
+      if (publicKeys.length > 0) {
+        if (!userHasChosenEvent || !publicKeys.includes(currentEventKey)) {
+          const defaultKey = publicKeys[0];
           if (currentEventKey !== defaultKey) {
             currentEventKey = defaultKey;
             escucharReservas();
           }
         }
-      } else {
-        const targetKey = (modo === 'fecha2') ? 'fecha2' : 'fecha1';
-        if (currentEventKey !== targetKey) {
-          currentEventKey = targetKey;
-          escucharReservas();
-        }
       }
 
-      const cfg = currentEventKey === 'fecha1' ? configFecha1 : configFecha2;
+      const cfg = getEventConfig(currentEventKey);
 
       const mapBgLayer = document.getElementById("mapBgLayer");
 
@@ -2561,6 +2587,12 @@
         applyBgMedia(mapBgLayer, cfg.bgUrl);
       }
 
+      // Nombres personalizados por sector para esta fecha
+      const salonTextEl = document.querySelector("#tabSectorSalon .sector-text");
+      const terrazaTextEl = document.querySelector("#tabSectorTerraza .sector-text");
+      if (salonTextEl) salonTextEl.textContent = cfg.mainStageName || "MAIN STAGE";
+      if (terrazaTextEl) terrazaTextEl.textContent = cfg.terraceSectorName || "TERRACE SOUL";
+
       // Configuración de sectores disponibles en esta fecha: 'ambos' | 'main_stage' | 'terrace_soul'
       const sectorTabsWrap = document.getElementById("sectorTabsWrap");
       const sectorMode = cfg.sectoresHabilitados || 'ambos';
@@ -2581,23 +2613,34 @@
         }
       }
 
-      if (esDoble) {
+      if (esMulti && eventTabsWrap) {
         singleHeadingWrap.style.display = "none";
         eventTabsWrap.style.display = "inline-flex";
-        eventTabsWrap.style.flexDirection = (modo === 'ambas_2_1') ? 'row-reverse' : 'row';
-
-        tabPublicFecha1Title.textContent = configFecha1.headingText || "DOMINGO 11";
-        tabPublicFecha1Date.textContent = configFecha1.eventDate !== undefined ? configFecha1.eventDate : "OCT";
-        tabPublicFecha2Title.textContent = configFecha2.headingText || "SÁBADO 10";
-        tabPublicFecha2Date.textContent = configFecha2.eventDate !== undefined ? configFecha2.eventDate : "OCT";
-
-        tabPublicFecha1.classList.toggle('active', currentEventKey === 'fecha1');
-        tabPublicFecha2.classList.toggle('active', currentEventKey === 'fecha2');
+        eventTabsWrap.style.flexDirection = "row";
+        eventTabsWrap.style.flexWrap = "wrap";
+        eventTabsWrap.style.justifyContent = "center";
+        eventTabsWrap.innerHTML = "";
+        publicKeys.forEach(key => {
+          const c = getEventConfig(key);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "event-tab-btn" + (key === currentEventKey ? " active" : "");
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "tab-title";
+          titleSpan.textContent = c.headingText || (key === 'fecha1' ? "DOMINGO 11" : key === 'fecha2' ? "SÁBADO 10" : "EVENTO");
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "tab-date";
+          dateSpan.textContent = c.eventDate !== undefined ? c.eventDate : "";
+          btn.appendChild(titleSpan);
+          if (dateSpan.textContent) btn.appendChild(dateSpan);
+          btn.onclick = () => switchPublicEvent(key);
+          eventTabsWrap.appendChild(btn);
+        });
       } else {
         singleHeadingWrap.style.display = "block";
-        eventTabsWrap.style.display = "none";
+        if (eventTabsWrap) eventTabsWrap.style.display = "none";
 
-        ultraVipHeading.childNodes[0].textContent = cfg.headingText || (currentEventKey === 'fecha1' ? "ULTRA VIP" : "SEGUNDA FECHA");
+        ultraVipHeading.childNodes[0].textContent = cfg.headingText || (currentEventKey === 'fecha1' ? "ULTRA VIP" : "EVENTO");
         ultraVipHeading.style.fontSize = cfg.headingSize ? cfg.headingSize + "px" : "17px";
         ultraVipHeading.style.fontFamily = cfg.headingFont || "'Bebas Neue', sans-serif";
         const dateNode = ultraVipHeading.querySelector('.event-date');
@@ -2612,13 +2655,21 @@
     }
 
     function cargarLogoEvento() {
-      if (!firebaseDb) return;
+      if (!firebaseDb || logoListenersStarted) return;
+      logoListenersStarted = true;
       firebaseDb.collection("config").doc("ultraVip").onSnapshot(doc => {
         configFecha1 = doc.exists ? doc.data() : {};
         aplicarConfiguracionActiva();
       });
       firebaseDb.collection("config").doc("ultraVip_fecha2").onSnapshot(doc => {
         configFecha2 = doc.exists ? doc.data() : {};
+        aplicarConfiguracionActiva();
+      });
+      firebaseDb.collection("eventos").onSnapshot(snapshot => {
+        dynamicEvents = {};
+        snapshot.forEach(doc => {
+          dynamicEvents[doc.id] = doc.data();
+        });
         aplicarConfiguracionActiva();
       });
     }
