@@ -2228,6 +2228,20 @@
       }
     }
 
+    function applyTerraceLogoLayout(cfg) {
+      const sizePct = (cfg && cfg.terraceLogoSize !== undefined && cfg.terraceLogoSize !== null) ? Number(cfg.terraceLogoSize) : 78;
+      const topPct = (cfg && cfg.terraceLogoTop !== undefined && cfg.terraceLogoTop !== null) ? Number(cfg.terraceLogoTop) : 1.5;
+      const heightPct = Math.round(sizePct * 0.27);
+      [terraceLogoOverlay, document.getElementById("terraceLogoOverlayVideo")].forEach(el => {
+        if (!el) return;
+        el.style.setProperty("width", sizePct + "%", "important");
+        el.style.setProperty("max-width", sizePct + "%", "important");
+        el.style.setProperty("height", heightPct + "%", "important");
+        el.style.setProperty("max-height", heightPct + "%", "important");
+        el.style.top = topPct + "%";
+      });
+    }
+
     function applyOverlayMedia(imgEl, url, altText) {
       if (!imgEl) return;
       const videoId = imgEl.id + "Video";
@@ -2313,6 +2327,7 @@
           cfg.terraceLogoUrl,
           cfg.terraceEventName ? ("Logo de " + cfg.terraceEventName) : "Logo Terrace Soul"
         );
+        applyTerraceLogoLayout(cfg);
 
         // Fecha en recuadro verde de terraza
         if (terraceDateBadge) {
@@ -2636,6 +2651,7 @@
           cfg.terraceLogoUrl,
           cfg.terraceEventName ? ("Logo de " + cfg.terraceEventName) : "Logo Terrace Soul"
         );
+        applyTerraceLogoLayout(cfg);
 
         if (terraceDateBadge) {
           const fechaTxt = cfg.terraceDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);

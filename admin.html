@@ -1971,6 +1971,24 @@
               <span id="terraceLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
                 previa</span>
             </div>
+            <div style="margin-top:12px; padding:12px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.08); border-radius:8px; display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">
+                  <span>📏 Tamaño del logo superior</span>
+                  <span id="terraceLogoSizeVal" style="color:var(--gold);">78%</span>
+                </div>
+                <input id="terraceLogoSizeRange" type="range" min="30" max="100" step="1" value="78"
+                  style="width:100%; accent-color:var(--gold); cursor:pointer; height:auto !important; padding:0 !important;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">
+                  <span>↕️ Posición vertical (arriba / abajo)</span>
+                  <span id="terraceLogoTopVal" style="color:var(--gold);">1.5%</span>
+                </div>
+                <input id="terraceLogoTopRange" type="range" min="0" max="24" step="0.5" value="1.5"
+                  style="width:100%; accent-color:var(--gold); cursor:pointer; height:auto !important; padding:0 !important;">
+              </div>
+            </div>
             <div class="event-status" id="terraceLogoStatus"></div>
           </div>
 
@@ -2782,6 +2800,16 @@
       if (terraceDateInput) terraceDateInput.value = data?.terraceDate || '';
       if (terraceFooterLogoUrlInput) terraceFooterLogoUrlInput.value = data?.terraceFooterLogoUrl || '';
       updateTerraceFooterLogoPreview(data?.terraceFooterLogoUrl || '');
+      const tSize = (data?.terraceLogoSize !== undefined && data?.terraceLogoSize !== null) ? Number(data.terraceLogoSize) : 78;
+      const tTop = (data?.terraceLogoTop !== undefined && data?.terraceLogoTop !== null) ? Number(data.terraceLogoTop) : 1.5;
+      const sizeRangeEl = document.getElementById('terraceLogoSizeRange');
+      const topRangeEl = document.getElementById('terraceLogoTopRange');
+      const sizeValEl = document.getElementById('terraceLogoSizeVal');
+      const topValEl = document.getElementById('terraceLogoTopVal');
+      if (sizeRangeEl) sizeRangeEl.value = tSize;
+      if (topRangeEl) topRangeEl.value = tTop;
+      if (sizeValEl) sizeValEl.textContent = tSize + '%';
+      if (topValEl) topValEl.textContent = tTop + '%';
       if (deleteDynamicEventBtn) {
         deleteDynamicEventBtn.style.display = (currentAdminEvent !== 'fecha1') ? 'inline-block' : 'none';
       }
@@ -3191,10 +3219,14 @@
         status.style.color = '#ffbd3e';
         status.textContent = '⏳ Guardando logo terraza...';
       }
+      const logoSize = Number(document.getElementById('terraceLogoSizeRange')?.value ?? 78);
+      const logoTop = Number(document.getElementById('terraceLogoTopRange')?.value ?? 1.5);
       try {
         await getActiveConfigRef().set({
           terraceEventName: nameInput ? nameInput.value.trim() : '',
           terraceLogoUrl: logoUrl,
+          terraceLogoSize: logoSize,
+          terraceLogoTop: logoTop,
           updatedAt: Date.now(),
           updatedBy: auth.currentUser?.email || 'admin'
         }, { merge: true });
@@ -3214,6 +3246,45 @@
         if (btn) btn.disabled = false;
       }
     };
+
+    // Auto-guardar tamaño y posición del logo superior de Terraza al soltar los deslizadores
+    (function setupTerraceLogoSliders() {
+      const sizeRange = document.getElementById('terraceLogoSizeRange');
+      const topRange = document.getElementById('terraceLogoTopRange');
+      const sizeVal = document.getElementById('terraceLogoSizeVal');
+      const topVal = document.getElementById('terraceLogoTopVal');
+      const status = document.getElementById('terraceLogoStatus');
+      async function saveSliders() {
+        const s = Number(sizeRange?.value ?? 78);
+        const t = Number(topRange?.value ?? 1.5);
+        try {
+          await getActiveConfigRef().set({
+            terraceLogoSize: s,
+            terraceLogoTop: t,
+            updatedAt: Date.now()
+          }, { merge: true });
+          if (status) {
+            status.style.display = 'block';
+            status.style.color = '#4ade80';
+            status.textContent = `✅ Tamaño (${s}%) y posición (${t}%) guardados.`;
+          }
+        } catch (err) {
+          if (status) {
+            status.style.display = 'block';
+            status.style.color = '#ff5555';
+            status.textContent = '❌ Error al guardar ajuste: ' + err.message;
+          }
+        }
+      }
+      if (sizeRange) {
+        sizeRange.addEventListener('input', () => { if (sizeVal) sizeVal.textContent = sizeRange.value + '%'; });
+        sizeRange.addEventListener('change', saveSliders);
+      }
+      if (topRange) {
+        topRange.addEventListener('input', () => { if (topVal) topVal.textContent = topRange.value + '%'; });
+        topRange.addEventListener('change', saveSliders);
+      }
+    })();
 
     window.quitarTerraceLogo = async function () {
       const input = document.getElementById('terraceLogoUrlInput');
