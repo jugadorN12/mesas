@@ -558,17 +558,20 @@
     }
 
     .sector-tab-btn {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       border: 1px solid transparent;
       background: transparent;
       color: var(--grey);
       font-weight: 700;
-      font-size: 13px;
-      padding: 8px 12px;
+      font-size: clamp(11px, 2.5vw, 13px);
+      padding: 8px 10px;
       border-radius: 7px;
       cursor: pointer;
       transition: all 0.2s ease;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.25;
       text-align: center;
     }
 
