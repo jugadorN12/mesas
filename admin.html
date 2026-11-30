@@ -1724,46 +1724,44 @@
     </header>
 
     <!-- Selector Maestro de Evento / Fecha -->
-    <section class="event-selector-card">
-      <div class="event-selector-group"
-        style="width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span class="event-selector-title">ADMINISTRAR FECHA:</span>
-          <div id="adminEventButtonsWrap" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-            <button type="button" id="btnAdminFecha1" class="btn-event-selector"
-              style="padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 2px solid var(--gold); background: var(--gold); color: #000; transition: all .2s;">📅
-              FECHA 1</button>
-            <button type="button" id="btnAdminFecha2" class="btn-event-selector"
-              style="padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); background: transparent; color: #fff; transition: all .2s;">📅
-              FECHA 2</button>
-          </div>
+    <section class="event-selector-card" style="padding: 16px 18px; gap: 14px;">
+      <div style="display:flex; width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span class="event-selector-title" style="margin:0;">📅 ADMINISTRAR FECHA</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="dobleFechaBadge" class="doble-fecha-badge" style="margin:0;">FECHAS ACTIVAS</span>
           <button type="button" id="btnNewDynamicEvent" onclick="crearNuevaFecha()"
-            style="padding: 9px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 1px dashed var(--green); background: rgba(48,224,132,0.1); color: var(--green); transition: all .2s;">+
+            style="padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer; border: 1px dashed var(--green); background: rgba(48,224,132,0.12); color: var(--green); transition: all .2s;">+
             Nueva Fecha</button>
         </div>
-        <span id="dobleFechaBadge" class="doble-fecha-badge">FECHAS ACTIVAS</span>
       </div>
-      <div id="boleteriaControlWrap" class="control-box" style="display:flex; flex-wrap:wrap; gap:10px;">
-        <label for="selectBoleteriaMode" class="control-box-label gold">
-          🚪 Fecha en Boletería:
-        </label>
-        <select id="selectBoleteriaMode" class="control-box-select">
-          <option value="auto">Automático por fecha calendario (cambio a las 7am)</option>
-          <option value="fecha1">Forzar Fecha 1</option>
-          <option value="fecha2">Forzar Fecha 2</option>
-        </select>
+
+      <div id="adminEventButtonsWrap" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
+        <button type="button" id="btnAdminFecha1" class="btn-event-selector"
+          style="padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 2px solid var(--gold); background: var(--gold); color: #000; transition: all .2s;">📅
+          FECHA 1</button>
+        <button type="button" id="btnAdminFecha2" class="btn-event-selector"
+          style="padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); background: transparent; color: #fff; transition: all .2s;">📅
+          FECHA 2</button>
+      </div>
+
+      <div style="display:flex; width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div id="boleteriaControlWrap" class="control-box" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; padding:0; background:transparent; border:none;">
+          <label for="selectBoleteriaMode" class="control-box-label gold" style="font-size:12.5px;">
+            🚪 Boletería:
+          </label>
+          <select id="selectBoleteriaMode" class="control-box-select" style="padding:7px 10px; font-size:12.5px;">
+            <option value="auto">Automático por fecha calendario (cambio a las 7am)</option>
+            <option value="fecha1">Forzar Fecha 1</option>
+            <option value="fecha2">Forzar Fecha 2</option>
+          </select>
+        </div>
+        <div id="activeEventBanner" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:12.5px;">
+          <span style="color: var(--gold); font-weight:700;">Activo:</span>
+          <strong id="activeEventTitle" style="color: #fff;">FECHA 1 (Principal)</strong>
+          <span id="activeCollectionTag" class="active-collection-tag" style="margin:0;">Colección: reservas</span>
+        </div>
       </div>
     </section>
-
-    <div id="activeEventBanner" class="active-event-banner">
-      <div>
-        <strong style="color: var(--gold);">Panel activo:</strong>
-        <span id="activeEventTitle" style="color: #fff; font-weight: bold; margin-left: 6px;">FECHA 1 (Principal)</span>
-        <span id="activeCollectionTag" class="active-collection-tag">Colección: reservas</span>
-      </div>
-      <span style="font-size: 12px; color: var(--muted);">Cada fecha tiene sus propios sectores, nombres, logos, videos
-        y reservas aisladas.</span>
-    </div>
 
     <!-- ======================================================== -->
     <!-- CENTRO UNIFICADO DE CONFIGURACIÓN DE FECHA Y MAPAS       -->
@@ -1778,11 +1776,38 @@
         color: #fff !important;
         border: 1px solid rgba(255,255,255,0.2) !important;
         border-radius: 8px !important;
-        padding: 10px 12px !important;
+        padding: 0 12px !important;
+        height: 40px !important;
         font-size: 13.5px !important;
         color-scheme: dark;
         width: 100%;
         box-sizing: border-box;
+      }
+      .uc-grid-4 {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1.2fr 0.6fr;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+      .uc-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr auto;
+        gap: 12px;
+        align-items: end;
+      }
+      .uc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #cbd5e1;
+        margin: 0;
+      }
+      @media(max-width: 720px) {
+        .uc-grid-4 { grid-template-columns: 1fr 1fr; }
+        .uc-grid-3 { grid-template-columns: 1fr; }
       }
     </style>
     <section class="event-card" id="unifiedEventConfigSection"
@@ -1807,25 +1832,25 @@
         <div
           style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
           <div
-            style="font-size:12px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">
+            style="font-size:12px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:12px;">
             1. Datos de la fecha y visibilidad</div>
-          <div class="heading-controls" style="margin-bottom:10px; gap:12px;">
-            <label>Nombre de la fecha<input id="headingTextInput" type="text" maxlength="30"
+          <div class="uc-grid-4">
+            <label class="uc-field">Nombre de la fecha<input id="headingTextInput" type="text" maxlength="30"
                 placeholder="Ej.: SÁBADO 05"></label>
-            <label>Mes / Subtítulo<input id="headingDateInput" type="text" maxlength="24" placeholder="Ej.: DIC"></label>
-            <label>Fecha calendario (Boletería)<input id="calendarDateInput" type="date"></label>
-            <label style="max-width:95px;">Orden<input id="sortOrderInput" type="number" min="1" max="99"
+            <label class="uc-field">Mes / Subtítulo<input id="headingDateInput" type="text" maxlength="24" placeholder="Ej.: DIC"></label>
+            <label class="uc-field">Fecha calendario (Boletería)<input id="calendarDateInput" type="date"></label>
+            <label class="uc-field">Orden<input id="sortOrderInput" type="number" min="1" max="99"
                 value="1"></label>
           </div>
-          <div class="event-controls" style="align-items:flex-end; gap:12px;">
-            <label>
+          <div class="uc-grid-3">
+            <label class="uc-field">
               👁️ Visible al público
               <select id="isPublicSelect">
                 <option value="true">🟢 Sí, visible en el mapa</option>
                 <option value="false">🔒 No, oculta (borrador)</option>
               </select>
             </label>
-            <label style="flex:1.5;">
+            <label class="uc-field">
               🗺️ Sectores habilitados
               <select id="selectSectoresMode">
                 <option value="ambos">🟢 Ambos sectores (MAIN STAGE + TERRACE SOUL)</option>
@@ -1833,9 +1858,11 @@
                 <option value="terrace_soul">🌙 Solo TERRACE SOUL (Terraza)</option>
               </select>
             </label>
-            <button id="saveDateGeneralBtn" type="button" onclick="guardarDatosFecha()"
-              style="white-space:nowrap; background:var(--gold); color:#000; font-weight:800; padding:11px 18px; border-radius:8px; border:none; cursor:pointer;">💾 Guardar fecha</button>
-            <button id="saveSectoresMode" type="button" style="display:none;">Guardar sectores</button>
+            <div>
+              <button id="saveDateGeneralBtn" type="button" onclick="guardarDatosFecha()"
+                style="white-space:nowrap; background:var(--gold); color:#000; font-weight:800; height:40px; padding:0 20px; border-radius:8px; border:none; cursor:pointer; width:100%;">💾 Guardar fecha</button>
+              <button id="saveSectoresMode" type="button" style="display:none;">Guardar sectores</button>
+            </div>
           </div>
           <div class="event-status" id="headingStatus"></div>
           <div class="event-status" id="sectoresModeStatus"></div>
