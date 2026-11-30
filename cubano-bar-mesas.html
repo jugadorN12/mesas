@@ -3550,13 +3550,20 @@
         setInterval(() => {
           const now = Date.now();
           const targetCol = getActiveReservasCollection();
+          let anyExpired = false;
           Object.entries(estado).forEach(async ([mesaId, reserva]) => {
-            if (reserva.status === "disputa" && reserva.expiresAt && reserva.expiresAt <= now) {
+            if (reserva && reserva.status === "disputa" && Number.isFinite(reserva.expiresAt) && reserva.expiresAt <= now) {
+              anyExpired = true;
               try {
                 await firebaseDb.collection(targetCol).doc(mesaId).delete();
               } catch (e) { /* Falló el borrado (quizás ya lo borró otro o no tiene permiso aún) */ }
             }
           });
+          if (anyExpired) {
+            renderMesas();
+            actualizarUltraVip();
+            actualizarContador();
+          }
         }, 15000); // Revisar cada 15 segundos
       }
     }

@@ -4413,7 +4413,7 @@
             approvedBy: auth.currentUser.email
           });
         }
-        if (button.dataset.action === 'pending') await db.collection(col).doc(id).update({ status: 'pendiente', esCortesia: false, cortesiaIngresada: false, approvedAt: null, approvedBy: null, montoSenado: null });
+        if (button.dataset.action === 'pending') await db.collection(col).doc(id).update({ status: 'disputa', expiresAt: Date.now() + (15 * 60 * 1000), esCortesia: false, cortesiaIngresada: false, approvedAt: null, approvedBy: null, montoSenado: null });
         if (button.dataset.action === 'delete') {
           if (!confirm('¿Eliminar esta reserva?')) return;
           await db.collection(col).doc(id).delete();

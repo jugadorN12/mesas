@@ -1464,6 +1464,25 @@
       // Revisar cambio de turno automáticamente cada minuto
       setInterval(actualizarEventoBoleteria, 60000);
 
+      // Limpieza y refresco de disputas vencidas cada 15 segundos
+      setInterval(() => {
+        const now = Date.now();
+        const colName = window.getActiveBolCollection();
+        let anyExpired = false;
+        Object.entries(estado).forEach(async ([mesaId, r]) => {
+          if (r && r.status === "disputa" && Number.isFinite(r.expiresAt) && r.expiresAt <= now) {
+            anyExpired = true;
+            try {
+              await db.collection(colName).doc(mesaId).delete();
+            } catch (_) { }
+          }
+        });
+        if (anyExpired) {
+          renderMesas();
+          actualizarUltraVip();
+        }
+      }, 15000);
+
       db.collection("caja_movimientos").orderBy("ts", "desc").onSnapshot(snapshot => {
         cajaMovimientos = [];
         const cutoff = Date.now() - 14 * 60 * 60 * 1000;
