@@ -2228,6 +2228,22 @@
       }
     }
 
+    function applyMainLogoLayout(cfg) {
+      const sizePct = (cfg && cfg.mainLogoSize !== undefined && cfg.mainLogoSize !== null) ? Number(cfg.mainLogoSize) : 42;
+      const topPct = (cfg && cfg.mainLogoTop !== undefined && cfg.mainLogoTop !== null) ? Number(cfg.mainLogoTop) : 2.5;
+      const leftPct = (cfg && cfg.mainLogoLeft !== undefined && cfg.mainLogoLeft !== null) ? Number(cfg.mainLogoLeft) : 9;
+      const heightPct = Math.round(sizePct * 0.45);
+      [eventLogoOverlay, document.getElementById("eventLogoOverlayVideo")].forEach(el => {
+        if (!el) return;
+        el.style.setProperty("width", sizePct + "%", "important");
+        el.style.setProperty("max-width", sizePct + "%", "important");
+        el.style.setProperty("height", heightPct + "%", "important");
+        el.style.setProperty("max-height", heightPct + "%", "important");
+        el.style.top = topPct + "%";
+        el.style.left = leftPct + "%";
+      });
+    }
+
     function applyTerraceLogoLayout(cfg) {
       const sizePct = (cfg && cfg.terraceLogoSize !== undefined && cfg.terraceLogoSize !== null) ? Number(cfg.terraceLogoSize) : 78;
       const topPct = (cfg && cfg.terraceLogoTop !== undefined && cfg.terraceLogoTop !== null) ? Number(cfg.terraceLogoTop) : 1.5;
@@ -2360,6 +2376,7 @@
           cfg.logoUrl,
           cfg.eventName ? "Logo de " + cfg.eventName : "Logo del evento ULTRA VIP"
         );
+        applyMainLogoLayout(cfg);
         if (legendEl) legendEl.textContent = "Sector MAIN STAGE: mesas 1 a 20 y mesas B, C, D";
       }
 
@@ -2679,6 +2696,7 @@
           cfg.logoUrl,
           cfg.eventName ? "Logo de " + cfg.eventName : "Logo del evento ULTRA VIP"
         );
+        applyMainLogoLayout(cfg);
 
         applyBgMedia(mapBgLayer, cfg.bgUrl);
       }
