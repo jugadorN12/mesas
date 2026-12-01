@@ -2232,7 +2232,7 @@
       const sizePct = (cfg && cfg.mainLogoSize !== undefined && cfg.mainLogoSize !== null) ? Number(cfg.mainLogoSize) : 42;
       const topPct = (cfg && cfg.mainLogoTop !== undefined && cfg.mainLogoTop !== null) ? Number(cfg.mainLogoTop) : 2.5;
       const leftPct = (cfg && cfg.mainLogoLeft !== undefined && cfg.mainLogoLeft !== null) ? Number(cfg.mainLogoLeft) : 9;
-      const heightPct = Math.round(sizePct * 0.45);
+      const heightPct = Math.round(sizePct * 0.62);
       [eventLogoOverlay, document.getElementById("eventLogoOverlayVideo")].forEach(el => {
         if (!el) return;
         el.style.setProperty("width", sizePct + "%", "important");
