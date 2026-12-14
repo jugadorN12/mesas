@@ -3082,7 +3082,7 @@
     }
 
     function actualizarUltraVip() {
-      if (currentSector === 'terraza') {
+      if (currentSector !== 'main') {
         if (ultraVipReserveBtn) ultraVipReserveBtn.style.display = "none";
         return;
       }

@@ -1621,7 +1621,7 @@
 
     function actualizarUltraVip() {
       const btn = document.getElementById("ultraVipBtn");
-      if (currentSector === 'terraza') {
+      if (currentSector !== 'main') {
         if (btn) btn.style.display = "none";
         return;
       }
