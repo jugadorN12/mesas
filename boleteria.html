@@ -260,6 +260,35 @@
       box-shadow: 0 2px 0 #caa851, 0 4px 6px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.45);
     }
 
+    .table-btn.main-old-btn {
+      font-size: clamp(10px, 2.1vw, 13.5px);
+      border-radius: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(145deg, #00e665 0%, #01802d 48%, #003810 100%) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      letter-spacing: 0.5px;
+    }
+
+    .table-btn.main-old-btn.pending {
+      background: linear-gradient(145deg, #ffd000 0%, #bd7604 50%, #5c3300 100%) !important;
+    }
+
+    .table-btn.main-old-btn.approved {
+      background: linear-gradient(145deg, #ff3b47 0%, #bd0a1a 50%, #4a0006 100%) !important;
+    }
+
+    .table-btn.main-old-btn.ingresada {
+      background: linear-gradient(145deg, #58a6ff 0%, #0a56ad 50%, #002e61 100%) !important;
+    }
+
+    .table-btn.main-old-btn.cortesia {
+      background: linear-gradient(145deg, #d8b4fe 0%, #9333ea 50%, #3b0764 100%) !important;
+    }
+
+    .table-btn.main-old-btn.cortesia-ingresada {
+      background: linear-gradient(145deg, #60a5fa 0%, #9333ea 55%, #3b0764 100%) !important;
+    }
+
     .table-btn.pending {
       background: linear-gradient(145deg, #ffcf58, #b66a08 55%, #613000);
     }
@@ -1038,18 +1067,18 @@
     ];
 
     const TABLES_MAIN_OLD = [
-      { id: "M2-1", num: "1", x: 58.9, y: 35.9 },
-      { id: "M2-2", num: "2", x: 65.6, y: 39.1 },
-      { id: "M2-3", num: "3", x: 62.4, y: 45.1 },
-      { id: "M2-4", num: "4", x: 79.0, y: 49.1 },
-      { id: "M2-5", num: "5", x: 51.1, y: 42.2 },
-      { id: "M2-6", num: "6", x: 46.5, y: 36.0 },
-      { id: "M2-7", num: "7", x: 42.9, y: 44.3 },
-      { id: "M2-8", num: "8", x: 36.0, y: 50.9 },
-      { id: "M2-9", num: "9", x: 55.8, y: 50.9 },
-      { id: "M2-10", num: "10", x: 36.1, y: 56.2 },
-      { id: "M2-11", num: "11", x: 18.5, y: 53.8 },
-      { id: "M2-12", num: "12", x: 30.9, y: 37.7 }
+      { id: "M2-1", num: "1", x: 59.0, y: 35.9, w: 5.8, h: 2.2, rot: 0 },
+      { id: "M2-2", num: "2", x: 65.7, y: 39.1, w: 4.8, h: 4.6, rot: 0 },
+      { id: "M2-3", num: "3", x: 62.5, y: 45.2, w: 5.4, h: 4.7, rot: 0 },
+      { id: "M2-4", num: "4", x: 79.0, y: 49.0, w: 13.4, h: 2.3, rot: 43.2 },
+      { id: "M2-5", num: "5", x: 51.1, y: 42.2, w: 5.8, h: 2.6, rot: 0 },
+      { id: "M2-6", num: "6", x: 46.5, y: 36.0, w: 5.7, h: 2.1, rot: 0 },
+      { id: "M2-7", num: "7", x: 42.9, y: 44.3, w: 5.8, h: 2.6, rot: 0 },
+      { id: "M2-8", num: "8", x: 36.1, y: 50.9, w: 6.3, h: 2.8, rot: 0 },
+      { id: "M2-9", num: "9", x: 55.9, y: 50.9, w: 6.2, h: 2.8, rot: 0 },
+      { id: "M2-10", num: "10", x: 36.1, y: 56.2, w: 7.6, h: 3.0, rot: 0 },
+      { id: "M2-11", num: "11", x: 18.6, y: 53.8, w: 6.9, h: 3.1, rot: 0 },
+      { id: "M2-12", num: "12", x: 30.9, y: 37.8, w: 5.9, h: 2.5, rot: 0 }
     ];
 
     let currentSector = 'salon';
@@ -1166,7 +1195,7 @@
         if (mapImgEl) {
           if (!mapImgEl.src.includes("main_old.png")) {
             mapImgEl.onload = () => renderMesas();
-            mapImgEl.src = "main_old.png?v=20261214";
+            mapImgEl.src = "main_old.png?v=20261214b";
           }
         }
         if (ultraVipBtn) ultraVipBtn.style.display = "none";
@@ -1570,12 +1599,21 @@
         }
 
         const btn = document.createElement("button");
-        btn.className = "table-btn" + (isTerraza || isMainOld ? " terraza-btn" : "") + statusClass;
+        btn.className = "table-btn" + (isTerraza ? " terraza-btn" : isMainOld ? " main-old-btn" : "") + statusClass;
         btn.style.left = t.x + "%";
         btn.style.top = t.y + "%";
-        btn.style.width = btnSize + "px";
-        btn.style.height = btnSize + "px";
-        btn.innerHTML = '<span class="table-label">' + (t.num || t.id) + '</span>';
+        if (isMainOld && t.w && t.h) {
+          btn.style.width = t.w + "%";
+          btn.style.height = t.h + "%";
+          if (t.rot) {
+            btn.style.transform = `translate(-50%, -50%) rotate(${t.rot}deg)`;
+          }
+        } else {
+          btn.style.width = btnSize + "px";
+          btn.style.height = btnSize + "px";
+        }
+        const rotStyle = (isMainOld && t.rot) ? ` style="display:inline-block; transform:rotate(${-t.rot}deg);"` : "";
+        btn.innerHTML = `<span class="table-label"${rotStyle}>${t.num || t.id}</span>`;
         btn.onclick = () => handleTableClick(t.id);
         container.appendChild(btn);
       });
