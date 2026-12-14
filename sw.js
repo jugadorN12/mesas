@@ -1,5 +1,5 @@
 // Service Worker para Cubano Bar, Joseo Terrace y Demos (PWA)
-const CACHE_NAME = 'mesas-v38';
+const CACHE_NAME = 'mesas-v39';
 const STATIC_ASSETS = [
   './shared.css',
   './manifest.json',
