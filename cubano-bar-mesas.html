@@ -496,6 +496,10 @@
       pointer-events: none;
     }
 
+    .terrace-date-badge.main-old-date {
+      top: 71.8%;
+    }
+
     .map-frame .terrace-footer-logo-overlay {
       position: absolute;
       left: 50%;
@@ -2427,6 +2431,7 @@
         applyTerraceLogoLayout(cfg);
 
         if (terraceDateBadge) {
+          terraceDateBadge.classList.remove("main-old-date");
           const fechaTxt = cfg.terraceDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
           if (fechaTxt) {
             terraceDateBadge.textContent = fechaTxt;
@@ -2453,6 +2458,7 @@
         applyMainOldLogoLayout(cfg);
 
         if (terraceDateBadge) {
+          terraceDateBadge.classList.add("main-old-date");
           const fechaTxt = cfg.mainOldDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
           if (fechaTxt) {
             terraceDateBadge.textContent = fechaTxt;
@@ -2775,6 +2781,7 @@
         applyTerraceLogoLayout(cfg);
 
         if (terraceDateBadge) {
+          terraceDateBadge.classList.remove("main-old-date");
           const fechaTxt = cfg.terraceDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
           if (fechaTxt) {
             terraceDateBadge.textContent = fechaTxt;
@@ -2800,6 +2807,7 @@
         applyMainOldLogoLayout(cfg);
 
         if (terraceDateBadge) {
+          terraceDateBadge.classList.add("main-old-date");
           const fechaTxt = cfg.mainOldDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
           if (fechaTxt) {
             terraceDateBadge.textContent = fechaTxt;
