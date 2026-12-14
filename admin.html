@@ -1850,14 +1850,20 @@
                 <option value="false">🔒 No, oculta (borrador)</option>
               </select>
             </label>
-            <label class="uc-field">
-              🗺️ Sectores habilitados
-              <select id="selectSectoresMode">
-                <option value="ambos">🟢 Ambos sectores (MAIN STAGE + TERRACE SOUL)</option>
-                <option value="main_stage">🏢 Solo MAIN STAGE (Salón)</option>
-                <option value="terrace_soul">🌙 Solo TERRACE SOUL (Terraza)</option>
-              </select>
-            </label>
+            <div class="uc-field">
+              <span>🗺️ Sectores habilitados</span>
+              <div id="sectoresCheckboxesWrap" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; min-height:40px; padding:6px 10px; background:#0d0d12; border:1px solid rgba(255,255,255,0.2); border-radius:8px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer; color:#fff; margin:0;">
+                  <input type="checkbox" id="chkSectorSalon" value="salon" checked style="width:16px !important; height:16px !important; accent-color:var(--gold); cursor:pointer;"> 🏢 Main Stage
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer; color:#fff; margin:0;">
+                  <input type="checkbox" id="chkSectorTerraza" value="terraza" checked style="width:16px !important; height:16px !important; accent-color:var(--gold); cursor:pointer;"> 🌙 Terrace Soul
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer; color:#fff; margin:0;">
+                  <input type="checkbox" id="chkSectorMainOld" value="main_old" style="width:16px !important; height:16px !important; accent-color:var(--gold); cursor:pointer;"> 🏛️ Main Old
+                </label>
+              </div>
+            </div>
             <div>
               <button id="saveDateGeneralBtn" type="button" onclick="guardarDatosFecha()"
                 style="white-space:nowrap; background:var(--gold); color:#000; font-weight:800; height:40px; padding:0 20px; border-radius:8px; border:none; cursor:pointer; width:100%;">💾 Guardar fecha</button>
@@ -1868,7 +1874,7 @@
           <div class="event-status" id="sectoresModeStatus"></div>
         </div>
 
-        <!-- Sub-pestañas para Main Stage y Terrace Soul -->
+        <!-- Sub-pestañas para Main Stage, Terrace Soul y Main Old -->
         <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
           <button type="button" id="tabConfigMainStage" onclick="switchConfigSectorTab('main')"
             style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:2px solid var(--gold); background:rgba(255,189,62,0.16); color:var(--gold);">
@@ -1877,6 +1883,10 @@
           <button type="button" id="tabConfigTerrace" onclick="switchConfigSectorTab('terrace')"
             style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid rgba(255,255,255,0.2); background:transparent; color:#fff;">
             🌙 TERRACE SOUL (Terraza)
+          </button>
+          <button type="button" id="tabConfigMainOld" onclick="switchConfigSectorTab('main_old')"
+            style="padding:9px 16px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid rgba(255,255,255,0.2); background:transparent; color:#fff;">
+            🏛️ MAIN OLD
           </button>
         </div>
 
@@ -2058,6 +2068,100 @@
                 previa</span>
             </div>
             <div class="event-status" id="terraceFooterLogoStatus"></div>
+          </div>
+        </div>
+
+        <!-- Panel Pestaña 3: MAIN OLD -->
+        <div id="panelConfigMainOld"
+          style="display:none; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
+          <div class="event-controls" style="margin-bottom:12px; gap:12px; align-items:flex-end;">
+            <label style="flex:1.5;">Nombre de este sector en el mapa<input id="mainOldSectorNameInput" type="text"
+                maxlength="40" placeholder="Ej.: SÁBADO 12 MAIN OLD"></label>
+            <label style="flex:1.2;">Fecha o texto visible debajo del mapa<input id="mainOldDateInput" type="text"
+                maxlength="30" placeholder="Ej.: SÁBADO 12 DIC"></label>
+            <button id="saveMainOldDate" type="button" onclick="guardarMainOldDate()">Guardar nombre y fecha</button>
+          </div>
+          <div class="event-status" id="mainOldDateStatus"></div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:10px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo superior de MAIN OLD
+              (Imagen o Video)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label>Nombre del evento<input id="mainOldEventNameInput" type="text" maxlength="50"
+                  placeholder="Ej.: Noche Retro"></label>
+              <label style="flex:2;">URL pública del logo<input id="mainOldLogoUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveMainOldLogo" type="button" onclick="guardarMainOldLogo()">Guardar logo</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeMainOldLogo" type="button" class="delete" style="width:auto; margin-top:0;"
+                onclick="quitarMainOldLogo()">Quitar logo</button>
+              <div id="mainOldLogoPreview"
+                style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);">
+              </div>
+              <span id="mainOldLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div style="margin-top:12px; padding:12px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.08); border-radius:8px; display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">
+                  <span>📏 Tamaño del logo superior (Main Old)</span>
+                  <span id="mainOldLogoSizeVal" style="color:var(--gold);">78%</span>
+                </div>
+                <input id="mainOldLogoSizeRange" type="range" min="30" max="100" step="1" value="78"
+                  style="width:100%; accent-color:var(--gold); cursor:pointer; height:auto !important; padding:0 !important;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">
+                  <span>↕️ Posición vertical (arriba / abajo)</span>
+                  <span id="mainOldLogoTopVal" style="color:var(--gold);">1.5%</span>
+                </div>
+                <input id="mainOldLogoTopRange" type="range" min="0" max="22" step="0.5" value="1.5"
+                  style="width:100%; accent-color:var(--gold); cursor:pointer; height:auto !important; padding:0 !important;">
+              </div>
+            </div>
+            <div class="event-status" id="mainOldLogoStatus"></div>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Fondo temático de MAIN OLD
+              (Imagen o Video)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label style="flex:2;">URL pública del fondo<input id="mainOldBgUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveMainOldBg" type="button" onclick="guardarMainOldBg()">Guardar fondo</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeMainOldBg" type="button" class="delete" style="width:auto; margin-top:0;"
+                onclick="quitarMainOldBg()">Quitar fondo</button>
+              <div id="mainOldBgPreview"
+                style="display:none; width:60px; height:60px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:cover; background-position:center; background-repeat:no-repeat;">
+              </div>
+              <span id="mainOldBgPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div class="event-status" id="mainOldBgStatus"></div>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; margin-top:12px;">
+            <strong style="font-size:13px; color:#fff; display:block; margin-bottom:6px;">Logo inferior de MAIN OLD
+              (debajo de la fecha)</strong>
+            <div class="event-controls" style="gap:12px; align-items:flex-end;">
+              <label style="flex:2;">URL pública del logo inferior<input id="mainOldFooterLogoUrlInput" type="url"
+                  placeholder="https://res.cloudinary.com/..."></label>
+              <button id="saveMainOldFooterLogo" type="button" onclick="guardarMainOldFooterLogo()">Guardar logo
+                inferior</button>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px;">
+              <button id="removeMainOldFooterLogo" type="button" class="delete" style="width:auto; margin-top:0;"
+                onclick="quitarMainOldFooterLogo()">Quitar logo inferior</button>
+              <div id="mainOldFooterLogoPreview"
+                style="display:none; width:70px; height:50px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background-size:contain; background-position:center; background-repeat:no-repeat; background-color: rgba(0,0,0,0.4);">
+              </div>
+              <span id="mainOldFooterLogoPreviewLabel" style="font-size:12px; color:var(--grey); display:none;">Vista
+                previa</span>
+            </div>
+            <div class="event-status" id="mainOldFooterLogoStatus"></div>
           </div>
         </div>
       </div>
@@ -2522,6 +2626,7 @@
       <button type="button" class="sector-filter-btn" data-filter="main_stage" id="btnFilterMain">🏢 MAIN STAGE</button>
       <button type="button" class="sector-filter-btn" data-filter="terrace_soul" id="btnFilterTerrace">🌙 TERRACE
         SOUL</button>
+      <button type="button" class="sector-filter-btn" data-filter="main_old" id="btnFilterMainOld">🏛️ MAIN OLD</button>
     </div>
 
     <section class="card" id="list"></section>
@@ -2599,7 +2704,8 @@
     const list = document.getElementById('list');
     const TABLE_ORDER = [
       '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'B', 'C', 'D', 'ULTRA VIP',
-      'T-1', 'T-2', 'T-3', 'T-4', 'T-5', 'T-6', 'T-7', 'T-8', 'T-9', 'T-10', 'T-11', 'T-12', 'T-13', 'T-14', 'T-15', 'T-16', 'T-17', 'T-18', 'T-19', 'T-A', 'T-B', 'T-C', 'T-D', 'T-E'
+      'T-1', 'T-2', 'T-3', 'T-4', 'T-5', 'T-6', 'T-7', 'T-8', 'T-9', 'T-10', 'T-11', 'T-12', 'T-13', 'T-14', 'T-15', 'T-16', 'T-17', 'T-18', 'T-19', 'T-A', 'T-B', 'T-C', 'T-D', 'T-E',
+      'M2-1', 'M2-2', 'M2-3', 'M2-4', 'M2-5', 'M2-6', 'M2-7', 'M2-8', 'M2-9', 'M2-10', 'M2-11', 'M2-12'
     ];
 
     // Variables de estado para la reserva desde la Calculadora
@@ -2682,23 +2788,20 @@
     };
 
     window.switchConfigSectorTab = function (tab) {
-      const tabMain = document.getElementById('tabConfigMainStage');
-      const tabTer = document.getElementById('tabConfigTerrace');
-      const panelMain = document.getElementById('panelConfigMainStage');
-      const panelTer = document.getElementById('panelConfigTerrace');
-      const isMain = tab !== 'terrace';
-      if (panelMain) panelMain.style.display = isMain ? 'block' : 'none';
-      if (panelTer) panelTer.style.display = isMain ? 'none' : 'block';
-      if (tabMain) {
-        tabMain.style.border = isMain ? '2px solid var(--gold)' : '1px solid rgba(255,255,255,0.2)';
-        tabMain.style.background = isMain ? 'rgba(255,189,62,0.16)' : 'transparent';
-        tabMain.style.color = isMain ? 'var(--gold)' : '#fff';
-      }
-      if (tabTer) {
-        tabTer.style.border = !isMain ? '2px solid var(--gold)' : '1px solid rgba(255,255,255,0.2)';
-        tabTer.style.background = !isMain ? 'rgba(255,189,62,0.16)' : 'transparent';
-        tabTer.style.color = !isMain ? 'var(--gold)' : '#fff';
-      }
+      const tabs = [
+        { key: 'main', btn: document.getElementById('tabConfigMainStage'), panel: document.getElementById('panelConfigMainStage') },
+        { key: 'terrace', btn: document.getElementById('tabConfigTerrace'), panel: document.getElementById('panelConfigTerrace') },
+        { key: 'main_old', btn: document.getElementById('tabConfigMainOld'), panel: document.getElementById('panelConfigMainOld') }
+      ];
+      tabs.forEach(item => {
+        const active = item.key === tab;
+        if (item.panel) item.panel.style.display = active ? 'block' : 'none';
+        if (item.btn) {
+          item.btn.style.border = active ? '2px solid var(--gold)' : '1px solid rgba(255,255,255,0.2)';
+          item.btn.style.background = active ? 'rgba(255,189,62,0.16)' : 'transparent';
+          item.btn.style.color = active ? 'var(--gold)' : '#fff';
+        }
+      });
     };
 
     function isVideoMediaUrl(url) {
@@ -2814,10 +2917,17 @@
       if (terraceSectorNameInput) terraceSectorNameInput.value = data?.terraceSectorName || '';
       headingSizeInput.value = data?.headingSize || 17;
       headingFontInput.value = data?.headingFont || "'Bebas Neue', sans-serif";
-      const selSectores = document.getElementById('selectSectoresMode');
-      if (selSectores) {
-        selSectores.value = data?.sectoresHabilitados || 'ambos';
+      const chkSalon = document.getElementById('chkSectorSalon');
+      const chkTerraza = document.getElementById('chkSectorTerraza');
+      const chkMainOld = document.getElementById('chkSectorMainOld');
+      let activos = Array.isArray(data?.sectoresActivos) ? data.sectoresActivos : null;
+      if (!activos) {
+        const legacy = data?.sectoresHabilitados || 'ambos';
+        activos = legacy === 'main_stage' ? ['salon'] : legacy === 'terrace_soul' ? ['terraza'] : ['salon', 'terraza'];
       }
+      if (chkSalon) chkSalon.checked = activos.includes('salon');
+      if (chkTerraza) chkTerraza.checked = activos.includes('terraza');
+      if (chkMainOld) chkMainOld.checked = activos.includes('main_old');
       if (terraceEventNameInput) terraceEventNameInput.value = data?.terraceEventName || '';
       if (terraceLogoUrlInput) terraceLogoUrlInput.value = data?.terraceLogoUrl || '';
       updateTerraceLogoPreview(data?.terraceLogoUrl || '');
@@ -2851,6 +2961,32 @@
       if (mSizeVal) mSizeVal.textContent = mSize + '%';
       if (mTopVal) mTopVal.textContent = mTop + '%';
       if (mLeftVal) mLeftVal.textContent = mLeft + '%';
+
+      const moSectorNameEl = document.getElementById('mainOldSectorNameInput');
+      const moDateEl = document.getElementById('mainOldDateInput');
+      const moEventNameEl = document.getElementById('mainOldEventNameInput');
+      const moLogoUrlEl = document.getElementById('mainOldLogoUrlInput');
+      const moBgUrlEl = document.getElementById('mainOldBgUrlInput');
+      const moFooterEl = document.getElementById('mainOldFooterLogoUrlInput');
+      if (moSectorNameEl) moSectorNameEl.value = data?.mainOldSectorName || '';
+      if (moDateEl) moDateEl.value = data?.mainOldDate || '';
+      if (moEventNameEl) moEventNameEl.value = data?.mainOldEventName || '';
+      if (moLogoUrlEl) moLogoUrlEl.value = data?.mainOldLogoUrl || '';
+      updateMediaPreview(document.getElementById('mainOldLogoPreview'), document.getElementById('mainOldLogoPreviewLabel'), data?.mainOldLogoUrl || '', 'contain');
+      if (moBgUrlEl) moBgUrlEl.value = data?.mainOldBgUrl || '';
+      updateMediaPreview(document.getElementById('mainOldBgPreview'), document.getElementById('mainOldBgPreviewLabel'), data?.mainOldBgUrl || '', 'cover');
+      if (moFooterEl) moFooterEl.value = data?.mainOldFooterLogoUrl || '';
+      updateMediaPreview(document.getElementById('mainOldFooterLogoPreview'), document.getElementById('mainOldFooterLogoPreviewLabel'), data?.mainOldFooterLogoUrl || '', 'contain');
+      const moSize = (data?.mainOldLogoSize !== undefined && data?.mainOldLogoSize !== null) ? Number(data.mainOldLogoSize) : 78;
+      const moTop = (data?.mainOldLogoTop !== undefined && data?.mainOldLogoTop !== null) ? Number(data.mainOldLogoTop) : 1.5;
+      const moSizeEl = document.getElementById('mainOldLogoSizeRange');
+      const moTopEl = document.getElementById('mainOldLogoTopRange');
+      const moSizeVal = document.getElementById('mainOldLogoSizeVal');
+      const moTopVal = document.getElementById('mainOldLogoTopVal');
+      if (moSizeEl) moSizeEl.value = moSize;
+      if (moTopEl) moTopEl.value = moTop;
+      if (moSizeVal) moSizeVal.textContent = moSize + '%';
+      if (moTopVal) moTopVal.textContent = moTop + '%';
       if (deleteDynamicEventBtn) {
         deleteDynamicEventBtn.style.display = (currentAdminEvent !== 'fecha1') ? 'inline-block' : 'none';
       }
@@ -2948,11 +3084,23 @@
       }
     };
 
+    function getSelectedSectorsArray() {
+      const arr = [];
+      if (document.getElementById('chkSectorSalon')?.checked) arr.push('salon');
+      if (document.getElementById('chkSectorTerraza')?.checked) arr.push('terraza');
+      if (document.getElementById('chkSectorMainOld')?.checked) arr.push('main_old');
+      return arr.length ? arr : ['salon'];
+    }
+
     window.guardarDatosFecha = async function () {
       const btn = document.getElementById('saveDateGeneralBtn');
       const targetName = getEventDisplayName(currentAdminEvent);
       const isPub = isPublicSelect ? (isPublicSelect.value === 'true') : true;
-      const modoSectores = document.getElementById('selectSectoresMode')?.value || 'ambos';
+      const sectoresActivos = getSelectedSectorsArray();
+      const modoSectores = (sectoresActivos.length === 1 && sectoresActivos[0] === 'salon') ? 'main_stage'
+        : (sectoresActivos.length === 1 && sectoresActivos[0] === 'terraza') ? 'terrace_soul'
+        : (sectoresActivos.length === 2 && sectoresActivos.includes('salon') && sectoresActivos.includes('terraza')) ? 'ambos'
+        : 'personalizado';
       if (btn) btn.disabled = true;
       if (headingStatus) headingStatus.textContent = 'Guardando datos de la fecha...';
       try {
@@ -2962,6 +3110,7 @@
           calendarDate: calendarDateInput ? calendarDateInput.value.trim() : '',
           sortOrder: Number(sortOrderInput ? sortOrderInput.value : 1) || 1,
           isPublic: isPub,
+          sectoresActivos,
           sectoresHabilitados: modoSectores,
           updatedAt: Date.now(),
           updatedBy: auth.currentUser?.email || 'admin'
@@ -3115,7 +3264,7 @@
       const eventTag = getEventDisplayName(currentAdminEvent);
       const rows = TABLE_ORDER.map(mesa => {
         const reserva = data[mesa], state = printStatusLabel(reserva);
-        const mesaLabel = mesa.startsWith('T-') ? (mesa.replace('T-', '') + ' (TERRACE SOUL)') : (mesa + ' (MAIN STAGE)');
+        const mesaLabel = mesa.startsWith('T-') ? (mesa.replace('T-', '') + ' (TERRACE SOUL)') : mesa.startsWith('M2-') ? (mesa.replace('M2-', '') + ' (MAIN OLD)') : (mesa + ' (MAIN STAGE)');
         return '<tr><td>' + escapeHtml(mesaLabel) + '</td><td>' + escapeHtml(reserva?.nombre || '-') + '</td><td class="print-status ' + state.className + '">' + state.label + '</td><td class="print-amount">&nbsp;</td><td>' + (reserva?.ts ? formatDate(reserva.ts) : '-') + '</td></tr>';
       }).join('');
       printReport.innerHTML = '<h1>CUBANO BAR - Estado de mesas (' + escapeHtml(eventTag) + ')</h1><p><strong>Evento:</strong> ' + escapeHtml(eventName) + (eventDate ? ' | <strong>Fecha:</strong> ' + escapeHtml(eventDate) : '') + '</p><p>Impreso: ' + new Date().toLocaleString('es-AR') + '</p><table class="print-table"><thead><tr><th>Mesa</th><th>Nombre / reserva</th><th>Estado</th><th>Monto</th><th>Fecha y hora</th></tr></thead><tbody>' + rows + '</tbody></table>';
@@ -3338,6 +3487,93 @@
       { key: 'mainLogoCenterY', rangeId: 'mainLogoTopRange', valId: 'mainLogoTopVal', label: 'Vertical', defaultVal: 11.5 },
       { key: 'mainLogoCenterX', rangeId: 'mainLogoLeftRange', valId: 'mainLogoLeftVal', label: 'Horizontal', defaultVal: 25 }
     ]);
+
+    setupLogoSliderGroup('mainOldLogoStatus', [
+      { key: 'mainOldLogoSize', rangeId: 'mainOldLogoSizeRange', valId: 'mainOldLogoSizeVal', label: 'Tamaño', defaultVal: 78 },
+      { key: 'mainOldLogoTop', rangeId: 'mainOldLogoTopRange', valId: 'mainOldLogoTopVal', label: 'Posición', defaultVal: 1.5 }
+    ]);
+
+    // Previews en vivo para Main Old
+    [
+      ['mainOldLogoUrlInput', 'mainOldLogoPreview', 'mainOldLogoPreviewLabel', 'contain'],
+      ['mainOldBgUrlInput', 'mainOldBgPreview', 'mainOldBgPreviewLabel', 'cover'],
+      ['mainOldFooterLogoUrlInput', 'mainOldFooterLogoPreview', 'mainOldFooterLogoPreviewLabel', 'contain']
+    ].forEach(([inpId, prevId, lblId, fit]) => {
+      const inp = document.getElementById(inpId);
+      if (inp) {
+        inp.addEventListener('input', () => {
+          updateMediaPreview(document.getElementById(prevId), document.getElementById(lblId), inp.value.trim(), fit);
+        });
+      }
+    });
+
+    // Helper genérico para guardar/quitar campos de Main Old
+    async function saveMainOldField(payload, statusId, msgOk, btnId) {
+      const status = document.getElementById(statusId);
+      const btn = btnId ? document.getElementById(btnId) : null;
+      if (btn) btn.disabled = true;
+      if (status) { status.style.display = 'block'; status.style.color = '#ffbd3e'; status.textContent = '⏳ Guardando...'; }
+      try {
+        await getActiveConfigRef().set({ ...payload, updatedAt: Date.now(), updatedBy: auth.currentUser?.email || 'admin' }, { merge: true });
+        if (status) { status.style.color = '#4ade80'; status.textContent = msgOk; }
+      } catch (err) {
+        if (status) { status.style.color = '#ff5555'; status.textContent = '❌ Error: ' + err.message; }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    window.guardarMainOldDate = () => saveMainOldField({
+      mainOldSectorName: document.getElementById('mainOldSectorNameInput')?.value.trim() || '',
+      mainOldDate: document.getElementById('mainOldDateInput')?.value.trim() || ''
+    }, 'mainOldDateStatus', '✅ Nombre y fecha de Main Old guardados.', 'saveMainOldDate');
+
+    window.guardarMainOldLogo = async () => {
+      const url = document.getElementById('mainOldLogoUrlInput')?.value.trim() || '';
+      if (!url) { alert('⚠️ Pegá la URL pública del logo de Main Old.'); return; }
+      await saveMainOldField({
+        mainOldEventName: document.getElementById('mainOldEventNameInput')?.value.trim() || '',
+        mainOldLogoUrl: url,
+        mainOldLogoSize: Number(document.getElementById('mainOldLogoSizeRange')?.value ?? 78),
+        mainOldLogoTop: Number(document.getElementById('mainOldLogoTopRange')?.value ?? 1.5)
+      }, 'mainOldLogoStatus', '✅ Logo de Main Old guardado.', 'saveMainOldLogo');
+      updateMediaPreview(document.getElementById('mainOldLogoPreview'), document.getElementById('mainOldLogoPreviewLabel'), url, 'contain');
+    };
+
+    window.quitarMainOldLogo = async () => {
+      await saveMainOldField({ mainOldLogoUrl: '', mainOldEventName: '' }, 'mainOldLogoStatus', 'Logo de Main Old quitado.');
+      const inp = document.getElementById('mainOldLogoUrlInput');
+      if (inp) inp.value = '';
+      updateMediaPreview(document.getElementById('mainOldLogoPreview'), document.getElementById('mainOldLogoPreviewLabel'), '', 'contain');
+    };
+
+    window.guardarMainOldBg = async () => {
+      const url = document.getElementById('mainOldBgUrlInput')?.value.trim() || '';
+      if (!url) { alert('⚠️ Pegá la URL pública del fondo de Main Old.'); return; }
+      await saveMainOldField({ mainOldBgUrl: url }, 'mainOldBgStatus', '✅ Fondo de Main Old guardado.', 'saveMainOldBg');
+      updateMediaPreview(document.getElementById('mainOldBgPreview'), document.getElementById('mainOldBgPreviewLabel'), url, 'cover');
+    };
+
+    window.quitarMainOldBg = async () => {
+      await saveMainOldField({ mainOldBgUrl: '' }, 'mainOldBgStatus', 'Fondo de Main Old quitado.');
+      const inp = document.getElementById('mainOldBgUrlInput');
+      if (inp) inp.value = '';
+      updateMediaPreview(document.getElementById('mainOldBgPreview'), document.getElementById('mainOldBgPreviewLabel'), '', 'cover');
+    };
+
+    window.guardarMainOldFooterLogo = async () => {
+      const url = document.getElementById('mainOldFooterLogoUrlInput')?.value.trim() || '';
+      if (!url) { alert('⚠️ Pegá la URL pública del logo inferior de Main Old.'); return; }
+      await saveMainOldField({ mainOldFooterLogoUrl: url }, 'mainOldFooterLogoStatus', '✅ Logo inferior de Main Old guardado.', 'saveMainOldFooterLogo');
+      updateMediaPreview(document.getElementById('mainOldFooterLogoPreview'), document.getElementById('mainOldFooterLogoPreviewLabel'), url, 'contain');
+    };
+
+    window.quitarMainOldFooterLogo = async () => {
+      await saveMainOldField({ mainOldFooterLogoUrl: '' }, 'mainOldFooterLogoStatus', 'Logo inferior de Main Old quitado.');
+      const inp = document.getElementById('mainOldFooterLogoUrlInput');
+      if (inp) inp.value = '';
+      updateMediaPreview(document.getElementById('mainOldFooterLogoPreview'), document.getElementById('mainOldFooterLogoPreviewLabel'), '', 'contain');
+    };
 
     window.quitarTerraceLogo = async function () {
       const input = document.getElementById('terraceLogoUrlInput');
@@ -4068,21 +4304,26 @@
       const data = load();
       const allItems = Object.entries(data).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
 
-      const countMain = allItems.filter(([m]) => !m.startsWith('T-')).length;
+      const countMain = allItems.filter(([m]) => !m.startsWith('T-') && !m.startsWith('M2-')).length;
       const countTerrace = allItems.filter(([m]) => m.startsWith('T-')).length;
+      const countMainOld = allItems.filter(([m]) => m.startsWith('M2-')).length;
 
       const btnTodos = document.getElementById('btnFilterTodos');
       const btnMain = document.getElementById('btnFilterMain');
       const btnTerrace = document.getElementById('btnFilterTerrace');
+      const btnMainOld = document.getElementById('btnFilterMainOld');
       if (btnTodos) btnTodos.textContent = `Todos (${allItems.length})`;
       if (btnMain) btnMain.textContent = `🏢 MAIN STAGE (${countMain})`;
       if (btnTerrace) btnTerrace.textContent = `🌙 TERRACE SOUL (${countTerrace})`;
+      if (btnMainOld) btnMainOld.textContent = `🏛️ MAIN OLD (${countMainOld})`;
 
       let items = allItems;
       if (currentSectorFilter === 'main_stage') {
-        items = allItems.filter(([m]) => !m.startsWith('T-'));
+        items = allItems.filter(([m]) => !m.startsWith('T-') && !m.startsWith('M2-'));
       } else if (currentSectorFilter === 'terrace_soul') {
         items = allItems.filter(([m]) => m.startsWith('T-'));
+      } else if (currentSectorFilter === 'main_old') {
+        items = allItems.filter(([m]) => m.startsWith('M2-'));
       }
 
       const pending = items.filter(([, r]) => ['pendiente', 'disputa', 'comprobante_subido', 'pendiente_revision'].includes(r.status) && !r.esCortesia && r.status !== 'cortesia').length;
@@ -4260,8 +4501,11 @@
         }
 
         const isTerrazaMesa = mesa.startsWith('T-');
+        const isMainOldMesa = mesa.startsWith('M2-');
         const mesaDisplay = isTerrazaMesa
           ? `<span style="font-size:20px; font-weight:800; line-height:1;">${mesa.replace('T-', '')}</span><small style="display:block; font-size:9.5px; color:var(--amber); letter-spacing:0.5px; margin-top:2px; font-weight:800;">TERRACE SOUL</small>`
+          : isMainOldMesa
+          ? `<span style="font-size:20px; font-weight:800; line-height:1;">${mesa.replace('M2-', '')}</span><small style="display:block; font-size:9.5px; color:#60a5fa; letter-spacing:0.5px; margin-top:2px; font-weight:800;">MAIN OLD</small>`
           : `<span style="font-size:20px; font-weight:800; line-height:1;">${mesa}</span><small style="display:block; font-size:9.5px; color:var(--grey); letter-spacing:0.5px; margin-top:2px; font-weight:800;">MAIN STAGE</small>`;
 
         node.innerHTML = `
@@ -4551,6 +4795,7 @@
           const nombreInvitado = prompt(`¿A nombre de quién es la cortesía para la MESA ${id}?`, r.nombre || 'Invitado Especial');
           if (nombreInvitado === null) return;
           const isTerrazaMesa = id.startsWith('T-');
+          const isMainOldMesa = id.startsWith('M2-');
           await db.collection(col).doc(id).set({
             status: 'cortesia',
             esCortesia: true,
@@ -4566,8 +4811,8 @@
             beneficiario: nombreInvitado || 'Invitado Especial',
             cantidadPersonas: r.cantidadPersonas || 4,
             autorizadoPor: auth.currentUser?.email || 'admin',
-            sector: isTerrazaMesa ? 'terraza' : 'salon',
-            numeroMesa: isTerrazaMesa ? id.replace('T-', '') : id,
+            sector: isTerrazaMesa ? 'terraza' : isMainOldMesa ? 'main_old' : 'salon',
+            numeroMesa: isTerrazaMesa ? id.replace('T-', '') : isMainOldMesa ? id.replace('M2-', '') : id,
             cortesiaAt: Date.now(),
             ts: r.ts || Date.now()
           }, { merge: true });
@@ -5146,7 +5391,8 @@
         opt.value = mesaId;
 
         const isTerraza = mesaId.startsWith('T-');
-        const mesaName = isTerraza ? `Mesa ${mesaId.replace('T-', '')} (TERRACE SOUL)` : (mesaId === 'ULTRA VIP' ? 'ULTRA VIP' : `Mesa ${mesaId} (MAIN STAGE)`);
+        const isMainOld = mesaId.startsWith('M2-');
+        const mesaName = isTerraza ? `Mesa ${mesaId.replace('T-', '')} (TERRACE SOUL)` : isMainOld ? `Mesa ${mesaId.replace('M2-', '')} (MAIN OLD)` : (mesaId === 'ULTRA VIP' ? 'ULTRA VIP' : `Mesa ${mesaId} (MAIN STAGE)`);
 
         if (isCortesiaIngresada) {
           const nombreInvitado = r.nombre ? ` (${r.nombre})` : '';

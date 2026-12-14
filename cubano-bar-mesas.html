@@ -1614,6 +1614,11 @@
         <span class="sector-icon">🌙</span>
         <span class="sector-text">TERRACE SOUL</span>
       </button>
+      <button type="button" id="tabSectorMainOld" class="sector-tab-btn" role="tab" aria-selected="false"
+        aria-controls="plano-mesas" style="display:none;">
+        <span class="sector-icon">🏛️</span>
+        <span class="sector-text">MAIN OLD</span>
+      </button>
     </div>
     <div class="map-frame" id="plano-mesas">
       <!-- Indicador de carga mientras llegan los datos de Firestore -->
@@ -2156,10 +2161,37 @@
       { id: "T-E", num: "E", x: 51.3, y: 51.5 }
     ];
 
-    let currentSector = 'salon'; // 'salon' | 'terraza'
+    const TABLES_MAIN_OLD = [
+      { id: "M2-1", num: "1", x: 58.9, y: 35.9 },
+      { id: "M2-2", num: "2", x: 65.6, y: 39.1 },
+      { id: "M2-3", num: "3", x: 62.4, y: 45.1 },
+      { id: "M2-4", num: "4", x: 79.0, y: 49.1 },
+      { id: "M2-5", num: "5", x: 51.1, y: 42.2 },
+      { id: "M2-6", num: "6", x: 46.5, y: 36.0 },
+      { id: "M2-7", num: "7", x: 42.9, y: 44.3 },
+      { id: "M2-8", num: "8", x: 36.0, y: 50.9 },
+      { id: "M2-9", num: "9", x: 55.8, y: 50.9 },
+      { id: "M2-10", num: "10", x: 36.1, y: 56.2 },
+      { id: "M2-11", num: "11", x: 18.5, y: 53.8 },
+      { id: "M2-12", num: "12", x: 30.9, y: 37.7 }
+    ];
+
+    let currentSector = 'salon'; // 'salon' | 'terraza' | 'main_old'
 
     function getActiveSectorTables() {
-      return currentSector === 'terraza' ? TABLES_TERRAZA : TABLES_SALON;
+      if (currentSector === 'terraza') return TABLES_TERRAZA;
+      if (currentSector === 'main_old') return TABLES_MAIN_OLD;
+      return TABLES_SALON;
+    }
+
+    function getActiveSectorsForEvent(cfg) {
+      if (cfg && Array.isArray(cfg.sectoresActivos) && cfg.sectoresActivos.length) {
+        return cfg.sectoresActivos;
+      }
+      const legacy = (cfg && cfg.sectoresHabilitados) || 'ambos';
+      if (legacy === 'main_stage') return ['salon'];
+      if (legacy === 'terrace_soul') return ['terraza'];
+      return ['salon', 'terraza'];
     }
 
     function isVideoMediaUrl(url) {
@@ -2256,6 +2288,24 @@
         el.style.setProperty("height", heightPct + "%", "important");
         el.style.setProperty("max-height", heightPct + "%", "important");
         el.style.top = topPct + "%";
+        el.style.left = "50%";
+        el.style.transform = "translateX(-50%)";
+      });
+    }
+
+    function applyMainOldLogoLayout(cfg) {
+      const sizePct = (cfg && cfg.mainOldLogoSize !== undefined && cfg.mainOldLogoSize !== null) ? Number(cfg.mainOldLogoSize) : 78;
+      const topPct = (cfg && cfg.mainOldLogoTop !== undefined && cfg.mainOldLogoTop !== null) ? Number(cfg.mainOldLogoTop) : 1.5;
+      const heightPct = Math.round(sizePct * 0.27);
+      [terraceLogoOverlay, document.getElementById("terraceLogoOverlayVideo")].forEach(el => {
+        if (!el) return;
+        el.style.setProperty("width", sizePct + "%", "important");
+        el.style.setProperty("max-width", sizePct + "%", "important");
+        el.style.setProperty("height", heightPct + "%", "important");
+        el.style.setProperty("max-height", heightPct + "%", "important");
+        el.style.top = topPct + "%";
+        el.style.left = "50%";
+        el.style.transform = "translateX(-50%)";
       });
     }
 
@@ -2315,6 +2365,7 @@
 
       const tabSalon = document.getElementById("tabSectorSalon");
       const tabTerraza = document.getElementById("tabSectorTerraza");
+      const tabMainOld = document.getElementById("tabSectorMainOld");
       if (tabSalon) {
         tabSalon.classList.toggle("active", sector === "salon");
         tabSalon.setAttribute("aria-selected", sector === "salon");
@@ -2323,22 +2374,21 @@
         tabTerraza.classList.toggle("active", sector === "terraza");
         tabTerraza.setAttribute("aria-selected", sector === "terraza");
       }
+      if (tabMainOld) {
+        tabMainOld.classList.toggle("active", sector === "main_old");
+        tabMainOld.setAttribute("aria-selected", sector === "main_old");
+      }
 
       const mapImgEl = document.getElementById("mapImg");
       const legendEl = document.getElementById("legendNote");
       const mapBgLayerEl = document.getElementById("mapBgLayer");
+      const cfg = getEventConfig(currentEventKey);
 
       if (sector === "terraza") {
         if (mapImgEl) mapImgEl.src = "terraza_cubano.png?v=20261124_orig";
         if (ultraVipReserveBtn) ultraVipReserveBtn.style.display = "none";
         applyOverlayMedia(eventLogoOverlay, "");
-
-        const cfg = getEventConfig(currentEventKey);
-
-        // Fondo temático de terraza (imagen o video)
         applyBgMedia(mapBgLayerEl, cfg.terraceBgUrl || cfg.bgUrl);
-
-        // Logo exclusivo de terraza (imagen o video)
         applyOverlayMedia(
           terraceLogoOverlay,
           cfg.terraceLogoUrl,
@@ -2346,7 +2396,6 @@
         );
         applyTerraceLogoLayout(cfg);
 
-        // Fecha en recuadro verde de terraza
         if (terraceDateBadge) {
           const fechaTxt = cfg.terraceDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
           if (fechaTxt) {
@@ -2357,11 +2406,36 @@
           }
         }
 
-        // Logo inferior exclusivo de terraza (debajo de la fecha)
         const terraceFooterLogoEl = document.getElementById("terraceFooterLogoOverlay");
         applyOverlayMedia(terraceFooterLogoEl, cfg.terraceFooterLogoUrl);
 
         if (legendEl) legendEl.textContent = "Sector TERRACE SOUL (al aire libre): mesas 1 a 19 y mesas A, B, C, D, E";
+      } else if (sector === "main_old") {
+        if (mapImgEl) mapImgEl.src = "main_old.png?v=20261214";
+        if (ultraVipReserveBtn) ultraVipReserveBtn.style.display = "none";
+        applyOverlayMedia(eventLogoOverlay, "");
+        applyBgMedia(mapBgLayerEl, cfg.mainOldBgUrl || cfg.bgUrl);
+        applyOverlayMedia(
+          terraceLogoOverlay,
+          cfg.mainOldLogoUrl,
+          cfg.mainOldEventName ? ("Logo de " + cfg.mainOldEventName) : "Logo Main Old"
+        );
+        applyMainOldLogoLayout(cfg);
+
+        if (terraceDateBadge) {
+          const fechaTxt = cfg.mainOldDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
+          if (fechaTxt) {
+            terraceDateBadge.textContent = fechaTxt;
+            terraceDateBadge.style.display = "flex";
+          } else {
+            terraceDateBadge.style.display = "none";
+          }
+        }
+
+        const terraceFooterLogoEl = document.getElementById("terraceFooterLogoOverlay");
+        applyOverlayMedia(terraceFooterLogoEl, cfg.mainOldFooterLogoUrl);
+
+        if (legendEl) legendEl.textContent = "Sector MAIN OLD: mesas 1 a 12";
       } else {
         if (mapImgEl) mapImgEl.src = "Gemini_Generated_Image_pxpekipxpekipxpe.png";
         if (ultraVipReserveBtn) ultraVipReserveBtn.style.display = "";
@@ -2370,7 +2444,6 @@
         const terraceFooterLogoEl = document.getElementById("terraceFooterLogoOverlay");
         applyOverlayMedia(terraceFooterLogoEl, "");
 
-        const cfg = getEventConfig(currentEventKey);
         applyBgMedia(mapBgLayerEl, cfg.bgUrl);
         applyOverlayMedia(
           eventLogoOverlay,
@@ -2617,6 +2690,7 @@
       // Precarga silenciosa de logos, fondos y planos de las fechas activas
       preloadMediaUrl("Gemini_Generated_Image_pxpekipxpekipxpe.png");
       preloadMediaUrl("terraza_cubano.png?v=20261124_orig");
+      preloadMediaUrl("main_old.png?v=20261214");
       publicKeys.forEach(k => {
         const c = getEventConfig(k);
         preloadMediaUrl(c.logoUrl);
@@ -2624,6 +2698,9 @@
         preloadMediaUrl(c.terraceLogoUrl);
         preloadMediaUrl(c.terraceBgUrl);
         preloadMediaUrl(c.terraceFooterLogoUrl);
+        preloadMediaUrl(c.mainOldLogoUrl);
+        preloadMediaUrl(c.mainOldBgUrl);
+        preloadMediaUrl(c.mainOldFooterLogoUrl);
       });
 
       if (publicKeys.length > 0) {
@@ -2638,24 +2715,20 @@
 
       const cfg = getEventConfig(currentEventKey);
 
-      // Configuración de sectores disponibles en esta fecha: 'ambos' | 'main_stage' | 'terrace_soul'
+      // Configuración de sectores disponibles en esta fecha ('salon' | 'terraza' | 'main_old')
       const sectorTabsWrap = document.getElementById("sectorTabsWrap");
-      const sectorMode = cfg.sectoresHabilitados || 'ambos';
+      const activeSectors = getActiveSectorsForEvent(cfg);
+      const tabSalonBtn = document.getElementById("tabSectorSalon");
+      const tabTerrazaBtn = document.getElementById("tabSectorTerraza");
+      const tabMainOldBtn = document.getElementById("tabSectorMainOld");
+      if (tabSalonBtn) tabSalonBtn.style.display = activeSectors.includes('salon') ? "" : "none";
+      if (tabTerrazaBtn) tabTerrazaBtn.style.display = activeSectors.includes('terraza') ? "" : "none";
+      if (tabMainOldBtn) tabMainOldBtn.style.display = activeSectors.includes('main_old') ? "" : "none";
+      if (!activeSectors.includes(currentSector)) {
+        setSector(activeSectors[0]);
+      }
       if (sectorTabsWrap) {
-        if (sectorMode === 'main_stage') {
-          sectorTabsWrap.style.display = "none";
-          if (currentSector !== 'salon') {
-            setSector('salon');
-          }
-        } else if (sectorMode === 'terrace_soul') {
-          sectorTabsWrap.style.display = "none";
-          if (currentSector !== 'terraza') {
-            setSector('terraza');
-          }
-        } else {
-          // 'ambos'
-          sectorTabsWrap.style.display = "flex";
-        }
+        sectorTabsWrap.style.display = activeSectors.length > 1 ? "flex" : "none";
       }
 
       const mapBgLayer = document.getElementById("mapBgLayer");
@@ -2685,6 +2758,31 @@
         applyOverlayMedia(terraceFooterLogoEl, cfg.terraceFooterLogoUrl);
 
         applyBgMedia(mapBgLayer, cfg.terraceBgUrl || cfg.bgUrl);
+      } else if (currentSector === 'main_old') {
+        applyOverlayMedia(eventLogoOverlay, "");
+        if (ultraVipReserveBtn) ultraVipReserveBtn.style.display = "none";
+
+        applyOverlayMedia(
+          terraceLogoOverlay,
+          cfg.mainOldLogoUrl,
+          cfg.mainOldEventName ? ("Logo de " + cfg.mainOldEventName) : "Logo Main Old"
+        );
+        applyMainOldLogoLayout(cfg);
+
+        if (terraceDateBadge) {
+          const fechaTxt = cfg.mainOldDate || (cfg.headingText ? (cfg.headingText + (cfg.eventDate ? ' ' + cfg.eventDate : '')) : cfg.eventDate);
+          if (fechaTxt) {
+            terraceDateBadge.textContent = fechaTxt;
+            terraceDateBadge.style.display = "flex";
+          } else {
+            terraceDateBadge.style.display = "none";
+          }
+        }
+
+        const terraceFooterLogoEl = document.getElementById("terraceFooterLogoOverlay");
+        applyOverlayMedia(terraceFooterLogoEl, cfg.mainOldFooterLogoUrl);
+
+        applyBgMedia(mapBgLayer, cfg.mainOldBgUrl || cfg.bgUrl);
       } else {
         applyOverlayMedia(terraceLogoOverlay, "");
         if (terraceDateBadge) terraceDateBadge.style.display = "none";
@@ -2705,8 +2803,10 @@
       // Nombres personalizados por sector para esta fecha
       const salonTextEl = document.querySelector("#tabSectorSalon .sector-text");
       const terrazaTextEl = document.querySelector("#tabSectorTerraza .sector-text");
+      const mainOldTextEl = document.querySelector("#tabSectorMainOld .sector-text");
       if (salonTextEl) salonTextEl.textContent = cfg.mainStageName || "MAIN STAGE";
       if (terrazaTextEl) terrazaTextEl.textContent = cfg.terraceSectorName || "TERRACE SOUL";
+      if (mainOldTextEl) mainOldTextEl.textContent = cfg.mainOldSectorName || "MAIN OLD";
 
       if (esMulti && eventTabsWrap) {
         singleHeadingWrap.style.display = "none";
@@ -2863,7 +2963,8 @@
       // Calcular tamaño cuadrado exacto basado en el ancho del mapa
       const mapWidth = planoMesas.offsetWidth;
       const isTerraza = currentSector === 'terraza';
-      const btnSize = mapWidth * (isTerraza ? 0.051 : 0.078);
+      const isMainOld = currentSector === 'main_old';
+      const btnSize = mapWidth * (isTerraza ? 0.051 : isMainOld ? 0.058 : 0.078);
       const activeTables = getActiveSectorTables();
 
       activeTables.forEach(t => {
@@ -2890,7 +2991,7 @@
           statusClass = " pending";
         }
 
-        btn.className = "table-btn" + (isTerraza ? " terraza-btn" : "") + statusClass;
+        btn.className = "table-btn" + (isTerraza || isMainOld ? " terraza-btn" : "") + statusClass;
         btn.style.left = t.x + "%";
         btn.style.top = t.y + "%";
 
@@ -3004,8 +3105,9 @@
 
       mesaActual = id;
       const isTerrazaMesa = id.startsWith("T-");
-      const mesaDisplayNum = isTerrazaMesa ? id.replace("T-", "") : id;
-      mesaEyebrow.textContent = isTerrazaMesa ? ("MESA " + mesaDisplayNum + " · TERRACE SOUL") : (id === "ULTRA VIP" ? "ULTRA VIP · MAIN STAGE" : ("MESA " + id + " · MAIN STAGE"));
+      const isMainOldMesa = id.startsWith("M2-");
+      const mesaDisplayNum = isTerrazaMesa ? id.replace("T-", "") : isMainOldMesa ? id.replace("M2-", "") : id;
+      mesaEyebrow.textContent = isTerrazaMesa ? ("MESA " + mesaDisplayNum + " · TERRACE SOUL") : isMainOldMesa ? ("MESA " + mesaDisplayNum + " · MAIN OLD") : (id === "ULTRA VIP" ? "ULTRA VIP · MAIN STAGE" : ("MESA " + id + " · MAIN STAGE"));
 
       if (isMaster) {
         document.getElementById("masterPanel").style.display = "block";
@@ -3251,6 +3353,7 @@
           return;
         }
         const isTerrazaMesa = mesaActual.startsWith("T-");
+        const isMainOldMesa = mesaActual.startsWith("M2-");
         estado[mesaActual] = {
           status: "disputa",
           nombre,
@@ -3263,12 +3366,13 @@
           montoConsumoCredito: pricingCalc.consumoCredito,
           montoSenado: pricingCalc.senaAmount,
           saldoPuerta: pricingCalc.saldoPuerta,
-          sector: isTerrazaMesa ? "terrace_soul" : "main_stage",
-          numeroMesa: isTerrazaMesa ? mesaActual.replace("T-", "") : mesaActual
+          sector: isTerrazaMesa ? "terrace_soul" : isMainOldMesa ? "main_old" : "main_stage",
+          numeroMesa: isTerrazaMesa ? mesaActual.replace("T-", "") : isMainOldMesa ? mesaActual.replace("M2-", "") : mesaActual
         };
         ok = true;
       } else {
         const isTerrazaMesa = mesaActual.startsWith("T-");
+        const isMainOldMesa = mesaActual.startsWith("M2-");
         estado[mesaActual] = {
           status: "disputa",
           nombre,
@@ -3281,8 +3385,8 @@
           montoConsumoCredito: pricingCalc.consumoCredito,
           montoSenado: pricingCalc.senaAmount,
           saldoPuerta: pricingCalc.saldoPuerta,
-          sector: isTerrazaMesa ? "terrace_soul" : "main_stage",
-          numeroMesa: isTerrazaMesa ? mesaActual.replace("T-", "") : mesaActual
+          sector: isTerrazaMesa ? "terrace_soul" : isMainOldMesa ? "main_old" : "main_stage",
+          numeroMesa: isTerrazaMesa ? mesaActual.replace("T-", "") : isMainOldMesa ? mesaActual.replace("M2-", "") : mesaActual
         };
         ok = await guardarEstado();
       }
@@ -3296,7 +3400,7 @@
         renderMesas();
         actualizarUltraVip();
         senaView.style.display = "none";
-        const displayLabel = mesaActual.startsWith("T-") ? ("Mesa " + mesaActual.replace("T-", "") + " (Sector TERRACE SOUL)") : ("la mesa " + mesaActual + " (MAIN STAGE)");
+        const displayLabel = mesaActual.startsWith("T-") ? ("Mesa " + mesaActual.replace("T-", "") + " (Sector TERRACE SOUL)") : mesaActual.startsWith("M2-") ? ("Mesa " + mesaActual.replace("M2-", "") + " (Sector MAIN OLD)") : ("la mesa " + mesaActual + " (MAIN STAGE)");
         confirmationText.textContent = displayLabel + " quedó en disputa por 15 minutos a nombre de " + nombre + " (" + currentPeopleCount + " personas). Enviá el comprobante de la seña a tu RRPP antes del vencimiento.";
         confirmView.classList.add("show");
       } else {
@@ -3411,11 +3515,15 @@
       // Eventos de Solapas de Sector (Salón vs Terraza)
       const tabSectorSalon = document.getElementById("tabSectorSalon");
       const tabSectorTerraza = document.getElementById("tabSectorTerraza");
+      const tabSectorMainOld = document.getElementById("tabSectorMainOld");
       if (tabSectorSalon) {
         tabSectorSalon.addEventListener("click", () => setSector("salon"));
       }
       if (tabSectorTerraza) {
         tabSectorTerraza.addEventListener("click", () => setSector("terraza"));
+      }
+      if (tabSectorMainOld) {
+        tabSectorMainOld.addEventListener("click", () => setSector("main_old"));
       }
 
       // Listeners para módulo de excepción maestro
@@ -3551,6 +3659,7 @@
               }
 
               const isTerrazaMesa = mesaActual.startsWith("T-");
+              const isMainOldMesa = mesaActual.startsWith("M2-");
               await firebaseDb.collection(targetCol).doc(mesaActual).set({
                 status: newStatus,
                 esCortesia: false,
@@ -3561,8 +3670,8 @@
                 ts: estado[mesaActual]?.ts || Date.now(),
                 expiresAt: newStatus === "disputa" ? Date.now() + DISPUTE_MS : null,
                 masterAction: true,
-                sector: isTerrazaMesa ? "terraza" : "salon",
-                numeroMesa: isTerrazaMesa ? mesaActual.replace("T-", "") : mesaActual,
+                sector: isTerrazaMesa ? "terraza" : isMainOldMesa ? "main_old" : "salon",
+                numeroMesa: isTerrazaMesa ? mesaActual.replace("T-", "") : isMainOldMesa ? mesaActual.replace("M2-", "") : mesaActual,
                 ...exPayload,
                 ...nameOnMapPayload
               }, { merge: true });
