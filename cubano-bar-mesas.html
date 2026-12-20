@@ -4237,13 +4237,21 @@
     }
 
     function pickSupportedVideoMime() {
-      const candidates = [
-        "video/mp4;codecs=avc1.42E01E",
-        "video/mp4",
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm"
-      ];
+      const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent || "");
+      const candidates = isMobile
+        ? [
+          "video/mp4",
+          "video/webm;codecs=vp8",
+          "video/webm",
+          "video/mp4;codecs=avc1.42E01E"
+        ]
+        : [
+          "video/mp4;codecs=avc1.42E01E",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
       if (typeof MediaRecorder === "undefined") return "";
       for (const mime of candidates) {
         if (MediaRecorder.isTypeSupported(mime)) return mime;
@@ -4295,19 +4303,31 @@
       if (cropOverlay) cropOverlay.style.display = "none";
 
       const loadedVideos = [];
+      const pausedDomVideos = [];
       try {
+        const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent || "");
         const frameRect = mapFrameEl.getBoundingClientRect();
-        const fullW = 1080;
+        const isFullMode = flyerCropMode !== "custom";
+        const fullW = isMobile ? 720 : 1080;
         const fullH = Math.max(2, Math.round(fullW * (frameRect.height / frameRect.width) / 2) * 2);
 
-        const activeCrop = flyerCropMode === "custom" ? flyerCropRect : { x: 0, y: 0, w: 1, h: 1 };
+        const activeCrop = isFullMode ? { x: 0, y: 0, w: 1, h: 1 } : flyerCropRect;
         const sx = Math.round(activeCrop.x * fullW);
         const sy = Math.round(activeCrop.y * fullH);
         const sw = Math.max(2, Math.round(activeCrop.w * fullW));
         const sh = Math.max(2, Math.round(activeCrop.h * fullH));
-        const outScale = Math.min(1.5, 1080 / Math.max(sw, 1));
-        const outW = Math.max(2, Math.round((sw * outScale) / 2) * 2);
-        const outH = Math.max(2, Math.round((sh * outScale) / 2) * 2);
+        const maxOut = isMobile ? 720 : 1080;
+        const outScale = isFullMode ? 1 : Math.min(isMobile ? 1 : 1.5, maxOut / Math.max(sw, 1));
+        const outW = isFullMode ? fullW : Math.max(2, Math.round((sw * outScale) / 2) * 2);
+        const outH = isFullMode ? fullH : Math.max(2, Math.round((sh * outScale) / 2) * 2);
+
+        // Pausar videos visibles en el DOM durante la grabación para no saturar decodificadores en celulares
+        mapFrameEl.querySelectorAll("video").forEach(domV => {
+          if (!domV.paused) {
+            domV.pause();
+            pausedDomVideos.push(domV);
+          }
+        });
 
         // Detectar URLs de fondo y overlays visibles
         const bgLayer = document.getElementById("mapBgLayer");
@@ -4410,19 +4430,25 @@
           };
         }
 
-        const fullCanvas = document.createElement("canvas");
-        fullCanvas.width = fullW;
-        fullCanvas.height = fullH;
-        const fullCtx = fullCanvas.getContext("2d");
-
         const outCanvas = document.createElement("canvas");
         outCanvas.width = outW;
         outCanvas.height = outH;
-        const outCtx = outCanvas.getContext("2d");
+        const outCtx = outCanvas.getContext("2d", { alpha: false });
 
-        const stream = outCanvas.captureStream(30);
+        let fullCanvas = outCanvas;
+        let fullCtx = outCtx;
+        if (!isFullMode) {
+          fullCanvas = document.createElement("canvas");
+          fullCanvas.width = fullW;
+          fullCanvas.height = fullH;
+          fullCtx = fullCanvas.getContext("2d", { alpha: false });
+        }
+
+        const targetFps = isMobile ? 24 : 30;
+        const targetBitrate = isMobile ? 2800000 : 6000000;
+        const stream = outCanvas.captureStream(targetFps);
         const chunks = [];
-        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8000000 });
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: targetBitrate });
         flyerExportState.recorder = recorder;
 
         recorder.ondataavailable = e => {
@@ -4496,19 +4522,16 @@
             const oy = (s.rect.top - frameRect.top) * scaleY;
             const ow = s.rect.width * scaleX;
             const oh = s.rect.height * scaleY;
-            fullCtx.save();
-            fullCtx.shadowColor = "rgba(0, 0, 0, 0.8)";
-            fullCtx.shadowBlur = 12;
             drawMediaContain(fullCtx, s.media, ox, oy, ow, oh);
-            fullCtx.restore();
           }
 
-          outCtx.clearRect(0, 0, outW, outH);
-          outCtx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+          if (!isFullMode) {
+            outCtx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+          }
         };
 
         drawFrame();
-        recorder.start(250);
+        recorder.start(1000);
         const startTime = performance.now();
         const durationMs = durationSec * 1000;
 
@@ -4559,7 +4582,8 @@
           showToast("No se pudo grabar el video del flyer");
         }
       } finally {
-        loadedVideos.forEach(v => { try { v.pause(); v.src = ""; } catch (e) { } });
+        loadedVideos.forEach(v => { try { v.pause(); v.src = ""; v.load(); } catch (e) { } });
+        pausedDomVideos.forEach(domV => { try { domV.play().catch(() => { }); } catch (e) { } });
         flyerExportState.active = false;
         flyerExportState.recorder = null;
         if (startBtn) startBtn.disabled = false;
@@ -4658,8 +4682,8 @@
             }
             if (dragState.handle.includes("w")) {
               const maxLeft = o.x + o.w - minSize;
-              nx = Math.max(0, Math.min(maxLeft, o.x + dx;
-              nw+ o.w - nx;
+              nx = Math.max(0, Math.min(maxLeft, o.x + dx));
+              nw = o.x + o.w - nx;
             }
             if (dragState.handle.includes("n")) {
               const maxTop = o.y + o.h - minSize;
