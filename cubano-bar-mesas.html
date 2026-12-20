@@ -1809,10 +1809,29 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
 
-    .flyer-crop-handle.nw { top: -9px; left: -9px; cursor: nwse-resize; }
-    .flyer-crop-handle.ne { top: -9px; right: -9px; cursor: nesw-resize; }
-    .flyer-crop-handle.sw { bottom: -9px; left: -9px; cursor: nesw-resize; }
-    .flyer-crop-handle.se { bottom: -9px; right: -9px; cursor: nwse-resize; }
+    .flyer-crop-handle.nw {
+      top: -9px;
+      left: -9px;
+      cursor: nwse-resize;
+    }
+
+    .flyer-crop-handle.ne {
+      top: -9px;
+      right: -9px;
+      cursor: nesw-resize;
+    }
+
+    .flyer-crop-handle.sw {
+      bottom: -9px;
+      left: -9px;
+      cursor: nesw-resize;
+    }
+
+    .flyer-crop-handle.se {
+      bottom: -9px;
+      right: -9px;
+      cursor: nwse-resize;
+    }
   </style>
 </head>
 
@@ -1820,8 +1839,8 @@
 
   <div class="topbar">
     <div class="brand" id="masterBrand">CUBANO<span>BAR</span><small>Sector VIP — reservá tu mesa</small><button
-        id="masterLogoutBtn" class="master-logout">Cerrar Sesión Maestro</button><button
-        id="flyerRecordOpenBtn" type="button" class="master-record-btn">🎬 Grabar Video</button></div>
+        id="masterLogoutBtn" class="master-logout">Cerrar Sesión Maestro</button><button id="flyerRecordOpenBtn"
+        type="button" class="master-record-btn">🎬 Grabar Video</button></div>
     <div class="legend">
       <span><span class="dot free"></span>Libre</span>
       <span><span class="dot pending"></span>En disputa</span>
@@ -1898,7 +1917,8 @@
         <button type="button" class="flyer-rec-pill" data-dur="10">10s</button>
         <button type="button" class="flyer-rec-pill active" data-dur="15">15s</button>
         <button type="button" class="flyer-rec-pill" data-dur="20">20s</button>
-        <input type="number" id="flyerRecDurInput" class="flyer-rec-num" min="1" max="60" value="15" aria-label="Segundos de video">
+        <input type="number" id="flyerRecDurInput" class="flyer-rec-num" min="1" max="60" value="15"
+          aria-label="Segundos de video">
         <span style="font-size:11px; color:var(--grey);">seg</span>
       </div>
       <div class="flyer-rec-row">
@@ -1912,7 +1932,9 @@
         <button type="button" id="flyerRecCancelBtn" class="flyer-rec-cancel">Cancelar</button>
       </div>
       <div id="flyerRecProgressWrap" class="flyer-rec-progress-wrap">
-        <div class="flyer-rec-progress-bar"><div id="flyerRecProgressFill" class="flyer-rec-progress-fill"></div></div>
+        <div class="flyer-rec-progress-bar">
+          <div id="flyerRecProgressFill" class="flyer-rec-progress-fill"></div>
+        </div>
         <div id="flyerRecStatus" class="flyer-rec-status">Preparando...</div>
       </div>
     </div>
@@ -4636,8 +4658,8 @@
             }
             if (dragState.handle.includes("w")) {
               const maxLeft = o.x + o.w - minSize;
-              nx = Math.max(0, Math.min(maxLeft, o.x + dx));
-              nw = o.x + o.w - nx;
+              nx = Math.max(0, Math.min(maxLeft, o.x + dx;
+              nw+ o.w - nx;
             }
             if (dragState.handle.includes("n")) {
               const maxTop = o.y + o.h - minSize;
