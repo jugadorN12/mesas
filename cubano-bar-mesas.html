@@ -4580,28 +4580,20 @@
         };
 
         drawFrame();
-        recorder.start(2500);
+        recorder.start();
         const startTime = performance.now();
         const durationMs = durationSec * 1000;
         let lastUiUpdate = 0;
         let lastDrawAt = startTime;
-        const hasVfc = Boolean(bgMedia && bgVideoUrl && typeof bgMedia.requestVideoFrameCallback === "function");
-        let vfcId = 0;
 
         await new Promise(resolveLoop => {
-          let finished = false;
-          const finishLoop = () => {
-            if (finished) return;
-            finished = true;
-            if (flyerExportState.rafId) cancelAnimationFrame(flyerExportState.rafId);
-            if (vfcId && bgMedia && typeof bgMedia.cancelVideoFrameCallback === "function") {
-              try { bgMedia.cancelVideoFrameCallback(vfcId); } catch (e) { }
-            }
-            resolveLoop();
-          };
-
-          const updateProgress = now => {
+          const tick = now => {
+            if (flyerExportState.cancelled) { resolveLoop(); return; }
             const elapsed = now - startTime;
+            if (now - lastDrawAt >= 32) {
+              lastDrawAt = now;
+              drawFrame();
+            }
             if (now - lastUiUpdate >= 250 || elapsed >= durationMs) {
               lastUiUpdate = now;
               const pct = Math.min(100, (elapsed / durationMs) * 100);
@@ -4610,30 +4602,8 @@
                 statusEl.textContent = `Grabando flyer: ${Math.min(durationSec, Math.ceil(elapsed / 1000))} / ${durationSec}s`;
               }
             }
-            return elapsed >= durationMs;
-          };
-
-          if (hasVfc) {
-            const onVideoFrame = () => {
-              if (finished || flyerExportState.cancelled) { finishLoop(); return; }
-              drawFrame();
-              if (updateProgress(performance.now())) {
-                finishLoop();
-              } else {
-                vfcId = bgMedia.requestVideoFrameCallback(onVideoFrame);
-              }
-            };
-            vfcId = bgMedia.requestVideoFrameCallback(onVideoFrame);
-          }
-
-          const tick = now => {
-            if (finished || flyerExportState.cancelled) { finishLoop(); return; }
-            if (!hasVfc && (now - lastDrawAt >= 32)) {
-              lastDrawAt = now;
-              drawFrame();
-            }
-            if (updateProgress(now)) {
-              finishLoop();
+            if (elapsed >= durationMs) {
+              resolveLoop();
             } else {
               flyerExportState.rafId = requestAnimationFrame(tick);
             }
