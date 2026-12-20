@@ -4163,11 +4163,15 @@
       }
     }
 
-    function addCorsParam(url) {
+    function addCorsParam(url, isMobileVideo) {
       if (!url || !/^https?:\/\//i.test(url)) return url;
       try {
-        const u = new URL(url, window.location.href);
-        if (u.origin === window.location.origin) return url;
+        let targetUrl = url;
+        if (isMobileVideo && /res\.cloudinary\.com\/[^/]+\/video\/upload\/v\d+\//i.test(targetUrl)) {
+          targetUrl = targetUrl.replace(/(\/video\/upload\/)(v\d+\/)/i, "$1w_720,c_limit,fps_30,q_auto/$2");
+        }
+        const u = new URL(targetUrl, window.location.href);
+        if (u.origin === window.location.origin) return targetUrl;
         u.searchParams.set("_flyercors", "1");
         return u.toString();
       } catch (e) {
@@ -4175,10 +4179,10 @@
       }
     }
 
-    function loadCorsMedia(url, isVideo) {
+    function loadCorsMedia(url, isVideo, isMobileVideo) {
       return new Promise((resolve, reject) => {
         if (!url) { resolve(null); return; }
-        const finalUrl = addCorsParam(url);
+        const finalUrl = addCorsParam(url, isMobileVideo);
         const timer = setTimeout(() => reject(new Error("Tiempo agotado al cargar multimedia")), 12000);
         if (isVideo) {
           const v = document.createElement("video");
@@ -4360,9 +4364,9 @@
         }).filter(s => s.url && s.rect && s.rect.width > 0 && s.rect.height > 0);
 
         const [bgMedia, mapMedia, ...overlayMedias] = await Promise.all([
-          bgVideoUrl ? loadCorsMedia(bgVideoUrl, true) : (bgImgUrl ? loadCorsMedia(bgImgUrl, false) : Promise.resolve(null)),
-          loadCorsMedia(mapImgNode.src, false),
-          ...overlaySpecs.map(s => loadCorsMedia(s.url, s.isVideo))
+          bgVideoUrl ? loadCorsMedia(bgVideoUrl, true, isMobile) : (bgImgUrl ? loadCorsMedia(bgImgUrl, false, false) : Promise.resolve(null)),
+          loadCorsMedia(mapImgNode.src, false, false),
+          ...overlaySpecs.map(s => loadCorsMedia(s.url, s.isVideo, isMobile && s.isVideo))
         ]);
 
         if (bgMedia && bgVideoUrl) loadedVideos.push(bgMedia);
@@ -4539,9 +4543,22 @@
           recorder.onstop = () => res();
         });
 
+        // Precalcular rectángulo cover del fondo para no recalcularlo en cada fotograma
+        let bgCover = null;
+        if (bgMedia) {
+          const mw = bgMedia.videoWidth || bgMedia.naturalWidth || 0;
+          const mh = bgMedia.videoHeight || bgMedia.naturalHeight || 0;
+          if (mw && mh) {
+            const sc = Math.max(fullW / mw, fullH / mh);
+            const dw = mw * sc;
+            const dh = mh * sc;
+            bgCover = { dx: (fullW - dw) / 2, dy: (fullH - dh) / 2, dw, dh };
+          }
+        }
+
         const drawFrame = () => {
-          if (bgMedia) {
-            drawMediaCover(fullCtx, bgMedia, 0, 0, fullW, fullH);
+          if (bgMedia && bgCover) {
+            fullCtx.drawImage(bgMedia, bgCover.dx, bgCover.dy, bgCover.dw, bgCover.dh);
           } else {
             fullCtx.fillStyle = "#0a0a0f";
             fullCtx.fillRect(0, 0, fullW, fullH);
@@ -4563,16 +4580,28 @@
         };
 
         drawFrame();
-        recorder.start(1000);
+        recorder.start(2500);
         const startTime = performance.now();
         const durationMs = durationSec * 1000;
         let lastUiUpdate = 0;
+        let lastDrawAt = startTime;
+        const hasVfc = Boolean(bgMedia && bgVideoUrl && typeof bgMedia.requestVideoFrameCallback === "function");
+        let vfcId = 0;
 
         await new Promise(resolveLoop => {
-          const tick = now => {
-            if (flyerExportState.cancelled) { resolveLoop(); return; }
+          let finished = false;
+          const finishLoop = () => {
+            if (finished) return;
+            finished = true;
+            if (flyerExportState.rafId) cancelAnimationFrame(flyerExportState.rafId);
+            if (vfcId && bgMedia && typeof bgMedia.cancelVideoFrameCallback === "function") {
+              try { bgMedia.cancelVideoFrameCallback(vfcId); } catch (e) { }
+            }
+            resolveLoop();
+          };
+
+          const updateProgress = now => {
             const elapsed = now - startTime;
-            drawFrame();
             if (now - lastUiUpdate >= 250 || elapsed >= durationMs) {
               lastUiUpdate = now;
               const pct = Math.min(100, (elapsed / durationMs) * 100);
@@ -4581,8 +4610,30 @@
                 statusEl.textContent = `Grabando flyer: ${Math.min(durationSec, Math.ceil(elapsed / 1000))} / ${durationSec}s`;
               }
             }
-            if (elapsed >= durationMs) {
-              resolveLoop();
+            return elapsed >= durationMs;
+          };
+
+          if (hasVfc) {
+            const onVideoFrame = () => {
+              if (finished || flyerExportState.cancelled) { finishLoop(); return; }
+              drawFrame();
+              if (updateProgress(performance.now())) {
+                finishLoop();
+              } else {
+                vfcId = bgMedia.requestVideoFrameCallback(onVideoFrame);
+              }
+            };
+            vfcId = bgMedia.requestVideoFrameCallback(onVideoFrame);
+          }
+
+          const tick = now => {
+            if (finished || flyerExportState.cancelled) { finishLoop(); return; }
+            if (!hasVfc && (now - lastDrawAt >= 32)) {
+              lastDrawAt = now;
+              drawFrame();
+            }
+            if (updateProgress(now)) {
+              finishLoop();
             } else {
               flyerExportState.rafId = requestAnimationFrame(tick);
             }
