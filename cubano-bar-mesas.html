@@ -4349,10 +4349,14 @@
             bh = btn.offsetHeight * scaleY;
           }
           const radiusPx = parseFloat(cs.borderRadius) * scaleX;
+          const gradColors = (cs.backgroundImage && cs.backgroundImage !== "none")
+            ? (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || [])
+            : [];
           buttonSnapshots.push({
             cx, cy, bw, bh, rotRad: (rotDeg * Math.PI) / 180,
             radius: isNaN(radiusPx) ? Math.min(bw, bh) / 2 : radiusPx,
             bgColor: cs.backgroundColor,
+            gradColors,
             borderColor: cs.borderTopColor,
             borderWidth: Math.max(1.5, parseFloat(cs.borderTopWidth || "1.5") * scaleX),
             color: cs.color,
@@ -4424,7 +4428,14 @@
             fullCtx.translate(b.cx, b.cy);
             if (b.rotRad) fullCtx.rotate(b.rotRad);
             drawRoundedRectPath(fullCtx, -b.bw / 2, -b.bh / 2, b.bw, b.bh, b.radius);
-            fullCtx.fillStyle = b.bgColor;
+            if (b.gradColors && b.gradColors.length >= 2) {
+              const grad = fullCtx.createLinearGradient(-b.bw / 2, -b.bh / 2, b.bw / 2, b.bh / 2);
+              const last = b.gradColors.length - 1;
+              b.gradColors.forEach((col, idx) => grad.addColorStop(idx / last, col));
+              fullCtx.fillStyle = grad;
+            } else {
+              fullCtx.fillStyle = b.bgColor;
+            }
             fullCtx.fill();
             fullCtx.lineWidth = b.borderWidth;
             fullCtx.strokeStyle = b.borderColor;
