@@ -4187,8 +4187,21 @@
           v.loop = true;
           v.playsInline = true;
           v.preload = "auto";
-          v.onloadeddata = () => { clearTimeout(timer); resolve(v); };
-          v.onerror = () => { clearTimeout(timer); reject(new Error("No se pudo cargar el video con permiso CORS")); };
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(v);
+          };
+          v.oncanplaythrough = done;
+          v.onloadeddata = () => setTimeout(done, 1500);
+          v.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error("No se pudo cargar el video con permiso CORS"));
+          };
           v.src = finalUrl;
           v.load();
         } else {
@@ -4444,8 +4457,75 @@
           fullCtx = fullCanvas.getContext("2d", { alpha: false });
         }
 
-        const targetFps = isMobile ? 24 : 30;
-        const targetBitrate = isMobile ? 2800000 : 6000000;
+        // Pre-renderizar capas estáticas una sola vez (mapa, mesas, fecha y logos fijos)
+        const staticCanvas = document.createElement("canvas");
+        staticCanvas.width = fullW;
+        staticCanvas.height = fullH;
+        const staticCtx = staticCanvas.getContext("2d");
+
+        if (mapMedia) {
+          staticCtx.drawImage(mapMedia, 0, 0, fullW, fullH);
+        }
+
+        for (const b of buttonSnapshots) {
+          staticCtx.save();
+          staticCtx.translate(b.cx, b.cy);
+          if (b.rotRad) staticCtx.rotate(b.rotRad);
+          drawRoundedRectPath(staticCtx, -b.bw / 2, -b.bh / 2, b.bw, b.bh, b.radius);
+          if (b.gradColors && b.gradColors.length >= 2) {
+            const grad = staticCtx.createLinearGradient(-b.bw / 2, -b.bh / 2, b.bw / 2, b.bh / 2);
+            const last = b.gradColors.length - 1;
+            b.gradColors.forEach((col, idx) => grad.addColorStop(idx / last, col));
+            staticCtx.fillStyle = grad;
+          } else {
+            staticCtx.fillStyle = b.bgColor;
+          }
+          staticCtx.fill();
+          staticCtx.lineWidth = b.borderWidth;
+          staticCtx.strokeStyle = b.borderColor;
+          staticCtx.stroke();
+
+          if (b.rotRad) staticCtx.rotate(-b.rotRad);
+          staticCtx.fillStyle = b.color;
+          staticCtx.font = `${b.fontWeight} ${b.fontSize}px ${b.fontFamily}`;
+          staticCtx.textAlign = "center";
+          staticCtx.textBaseline = "middle";
+          staticCtx.fillText(b.text, 0, 1);
+          staticCtx.restore();
+        }
+
+        if (dateSnapshot) {
+          staticCtx.save();
+          drawRoundedRectPath(staticCtx, dateSnapshot.x, dateSnapshot.y, dateSnapshot.w, dateSnapshot.h, dateSnapshot.radius);
+          staticCtx.fillStyle = dateSnapshot.bgColor;
+          staticCtx.fill();
+          staticCtx.lineWidth = dateSnapshot.borderWidth;
+          staticCtx.strokeStyle = dateSnapshot.borderColor;
+          staticCtx.stroke();
+          staticCtx.fillStyle = dateSnapshot.color;
+          staticCtx.font = `700 ${dateSnapshot.fontSize}px ${dateSnapshot.fontFamily}`;
+          staticCtx.textAlign = "center";
+          staticCtx.textBaseline = "middle";
+          staticCtx.fillText(dateSnapshot.text, dateSnapshot.x + dateSnapshot.w / 2, dateSnapshot.y + dateSnapshot.h / 2 + 1);
+          staticCtx.restore();
+        }
+
+        const videoOverlaySpecs = [];
+        for (const s of overlaySpecs) {
+          if (!s.media) continue;
+          if (s.isVideo) {
+            videoOverlaySpecs.push(s);
+          } else {
+            const ox = (s.rect.left - frameRect.left) * scaleX;
+            const oy = (s.rect.top - frameRect.top) * scaleY;
+            const ow = s.rect.width * scaleX;
+            const oh = s.rect.height * scaleY;
+            drawMediaContain(staticCtx, s.media, ox, oy, ow, oh);
+          }
+        }
+
+        const targetFps = 30;
+        const targetBitrate = isMobile ? 3500000 : 6000000;
         const stream = outCanvas.captureStream(targetFps);
         const chunks = [];
         const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: targetBitrate });
@@ -4460,64 +4540,16 @@
         });
 
         const drawFrame = () => {
-          fullCtx.fillStyle = "#0a0a0f";
-          fullCtx.fillRect(0, 0, fullW, fullH);
-
           if (bgMedia) {
             drawMediaCover(fullCtx, bgMedia, 0, 0, fullW, fullH);
-          }
-          if (mapMedia) {
-            fullCtx.drawImage(mapMedia, 0, 0, fullW, fullH);
-          }
-
-          // Botones de mesas
-          for (const b of buttonSnapshots) {
-            fullCtx.save();
-            fullCtx.translate(b.cx, b.cy);
-            if (b.rotRad) fullCtx.rotate(b.rotRad);
-            drawRoundedRectPath(fullCtx, -b.bw / 2, -b.bh / 2, b.bw, b.bh, b.radius);
-            if (b.gradColors && b.gradColors.length >= 2) {
-              const grad = fullCtx.createLinearGradient(-b.bw / 2, -b.bh / 2, b.bw / 2, b.bh / 2);
-              const last = b.gradColors.length - 1;
-              b.gradColors.forEach((col, idx) => grad.addColorStop(idx / last, col));
-              fullCtx.fillStyle = grad;
-            } else {
-              fullCtx.fillStyle = b.bgColor;
-            }
-            fullCtx.fill();
-            fullCtx.lineWidth = b.borderWidth;
-            fullCtx.strokeStyle = b.borderColor;
-            fullCtx.stroke();
-
-            if (b.rotRad) fullCtx.rotate(-b.rotRad);
-            fullCtx.fillStyle = b.color;
-            fullCtx.font = `${b.fontWeight} ${b.fontSize}px ${b.fontFamily}`;
-            fullCtx.textAlign = "center";
-            fullCtx.textBaseline = "middle";
-            fullCtx.fillText(b.text, 0, 1);
-            fullCtx.restore();
+          } else {
+            fullCtx.fillStyle = "#0a0a0f";
+            fullCtx.fillRect(0, 0, fullW, fullH);
           }
 
-          // Badge de fecha inferior
-          if (dateSnapshot) {
-            fullCtx.save();
-            drawRoundedRectPath(fullCtx, dateSnapshot.x, dateSnapshot.y, dateSnapshot.w, dateSnapshot.h, dateSnapshot.radius);
-            fullCtx.fillStyle = dateSnapshot.bgColor;
-            fullCtx.fill();
-            fullCtx.lineWidth = dateSnapshot.borderWidth;
-            fullCtx.strokeStyle = dateSnapshot.borderColor;
-            fullCtx.stroke();
-            fullCtx.fillStyle = dateSnapshot.color;
-            fullCtx.font = `700 ${dateSnapshot.fontSize}px ${dateSnapshot.fontFamily}`;
-            fullCtx.textAlign = "center";
-            fullCtx.textBaseline = "middle";
-            fullCtx.fillText(dateSnapshot.text, dateSnapshot.x + dateSnapshot.w / 2, dateSnapshot.y + dateSnapshot.h / 2 + 1);
-            fullCtx.restore();
-          }
+          fullCtx.drawImage(staticCanvas, 0, 0);
 
-          // Logos superiores e inferiores
-          for (const s of overlaySpecs) {
-            if (!s.media) continue;
+          for (const s of videoOverlaySpecs) {
             const ox = (s.rect.left - frameRect.left) * scaleX;
             const oy = (s.rect.top - frameRect.top) * scaleY;
             const ow = s.rect.width * scaleX;
@@ -4534,17 +4566,21 @@
         recorder.start(1000);
         const startTime = performance.now();
         const durationMs = durationSec * 1000;
+        let lastUiUpdate = 0;
 
         await new Promise(resolveLoop => {
           const tick = now => {
             if (flyerExportState.cancelled) { resolveLoop(); return; }
             const elapsed = now - startTime;
-            const pct = Math.min(100, (elapsed / durationMs) * 100);
-            if (progFill) progFill.style.width = pct.toFixed(1) + "%";
-            if (statusEl) {
-              statusEl.textContent = `Grabando flyer: ${Math.min(durationSec, Math.ceil(elapsed / 1000))} / ${durationSec}s`;
-            }
             drawFrame();
+            if (now - lastUiUpdate >= 250 || elapsed >= durationMs) {
+              lastUiUpdate = now;
+              const pct = Math.min(100, (elapsed / durationMs) * 100);
+              if (progFill) progFill.style.width = pct.toFixed(1) + "%";
+              if (statusEl) {
+                statusEl.textContent = `Grabando flyer: ${Math.min(durationSec, Math.ceil(elapsed / 1000))} / ${durationSec}s`;
+              }
+            }
             if (elapsed >= durationMs) {
               resolveLoop();
             } else {
